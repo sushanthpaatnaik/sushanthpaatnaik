@@ -4,8 +4,9 @@
  * Two values are kept deliberately separate, because conflating them is how
  * a theme system loses the visitor's choice:
  *
- *   PREFERENCE  what the visitor picked — "auto", "light" or "dark". Stored,
- *               and changed only when they pick something.
+ *   PREFERENCE  what the visitor picked — "auto", "light" or "dark". Stored
+ *               for this visit only (sessionStorage), and changed only when
+ *               they pick something: every new visit starts in Auto.
  *   EFFECTIVE   what the document actually renders. Derived from the
  *               preference, the route and the environment on every render.
  *
@@ -78,7 +79,11 @@ export function resolveAuto(now: Date = new Date()): EffectiveTheme {
 
 export function readPreference(): ThemePreference {
   try {
-    const v = localStorage.getItem(THEME_KEY);
+    // A manual choice lasts for this visit only; every new visit starts in
+    // Auto. The legacy localStorage key is cleared so a choice stored before
+    // this rule cannot keep overriding the sun.
+    try { localStorage.removeItem(THEME_KEY); } catch { /* storage disabled */ }
+    const v = sessionStorage.getItem(THEME_KEY);
     if (v === "light" || v === "dark" || v === "auto") return v;
   } catch {
     // Private mode, or storage disabled. Auto is a fine place to land.
@@ -88,7 +93,7 @@ export function readPreference(): ThemePreference {
 
 export function writePreference(pref: ThemePreference) {
   try {
-    localStorage.setItem(THEME_KEY, pref);
+    sessionStorage.setItem(THEME_KEY, pref);
   } catch {
     // Not being able to remember the choice must not stop us applying it.
   }
@@ -127,7 +132,7 @@ export function applyTheme(theme: EffectiveTheme) {
  */
 export const THEME_BOOT_SCRIPT = `(function(){try{
 var d=document.documentElement,p=null;
-try{p=localStorage.getItem(${JSON.stringify(THEME_KEY)})}catch(e){}
+try{localStorage.removeItem(${JSON.stringify(THEME_KEY)});p=sessionStorage.getItem(${JSON.stringify(THEME_KEY)})}catch(e){}
 if(p!=="light"&&p!=="dark"&&p!=="auto")p="auto";
 var t;
 if(p!=="auto"){t=p}

@@ -15,8 +15,9 @@ import { msUntilSunBoundary } from "./solar";
  * Keeps <html data-theme> in step with the stored preference, the route and
  * the sun.
  *
- * The preference lives in localStorage rather than React state alone so that
- * the boot script in <head> can read it before the first paint. This hook is
+ * The preference lives in sessionStorage — this visit only, so every new
+ * visit starts in Auto — rather than React state alone, so that the boot
+ * script in <head> can read it before the first paint. This hook is
  * the runtime half: it re-resolves whenever anything the resolution depends
  * on changes, and it is the only place that writes the preference.
  *
