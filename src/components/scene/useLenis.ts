@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { getScrollLimit } from "@/lib/scroll-limit";
 import Lenis from "lenis";
 
 export function useLenis(onScroll?: (progress: number) => void) {
@@ -24,7 +25,7 @@ export function useLenis(onScroll?: (progress: number) => void) {
 
     if (isTouch || reduceMotion) {
       const onNativeScroll = () => {
-        const limit = document.documentElement.scrollHeight - window.innerHeight;
+        const limit = getScrollLimit();
         const progress = limit > 0 ? Math.min(Math.max(window.scrollY / limit, 0), 1) : 0;
         onScroll?.(progress);
       };

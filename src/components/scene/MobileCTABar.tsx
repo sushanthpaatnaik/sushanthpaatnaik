@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { getScrollLimit } from "@/lib/scroll-limit";
 import { Link } from "@tanstack/react-router";
 import { CHAPTER_BANDS, N_CHAPTERS } from "./chapterBands";
 
@@ -21,7 +22,7 @@ export default function MobileCTABar() {
 
     const onScroll = () => {
       const scrollY = window.scrollY;
-      const travel = document.body.scrollHeight - window.innerHeight;
+      const travel = getScrollLimit();
       // Retire the persistent rail the moment the closing chapter opens.
       // The Work Continues ends on its own "Begin a conversation" — showing
       // both means two conversion actions on one phone screen, which is

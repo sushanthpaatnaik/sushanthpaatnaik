@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from "react";
+import { getScrollLimit } from "@/lib/scroll-limit";
 import { useReducedMotionSafe } from "./useReducedMotionSafe";
 import type Lenis from "lenis";
 // Reduced motion shows one still instead of the film. It is the film's own
@@ -779,7 +780,7 @@ export default function CanvasLayer({ onReady, onProgress, lenisRef }: CanvasLay
       const lenis = lenisRef?.current;
       const rawSp = lenis && lenis.limit > 0
         ? lenis.scroll / lenis.limit
-        : window.scrollY / Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        : window.scrollY / Math.max(1, getScrollLimit());
       const sp = Math.max(0, Math.min(rawSp, 1));
       const fi = getFrameIndex(sp);
       playheadRef.current = fi;
