@@ -23,7 +23,10 @@ export function useLenis(onScroll?: (progress: number) => void) {
     // out of sync with assistive tech or with the browser's find-on-page.
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    if (isTouch || reduceMotion) {
+    // Native scroll everywhere: JS-driven smooth scroll (Lenis) removed so the
+    // browser scrolls on the compositor, as on touch.
+    const NATIVE_ONLY = true;
+    if (NATIVE_ONLY || isTouch || reduceMotion) {
       const onNativeScroll = () => {
         const limit = getScrollLimit();
         const progress = limit > 0 ? Math.min(Math.max(window.scrollY / limit, 0), 1) : 0;

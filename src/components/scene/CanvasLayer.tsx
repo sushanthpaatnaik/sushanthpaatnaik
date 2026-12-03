@@ -789,7 +789,7 @@ export default function CanvasLayer({ onReady, onProgress, lenisRef }: CanvasLay
       const sp = Math.max(0, Math.min(rawSp, 1));
       const fi = getFrameIndex(sp);
       playheadRef.current = fi;
-      canvas.dataset.target = String(fi);
+      if (canvas.dataset.target !== String(fi)) canvas.dataset.target = String(fi);
       const chapter = getChapterFromProgress(sp);
 
       // One authored frame per redraw. Full-size fractional dissolves made

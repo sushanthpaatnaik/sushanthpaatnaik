@@ -20,11 +20,11 @@ export default function HeroAtmosphere() {
       style={{ contain: "strict" }}
     >
       {/* Layer 1 — distant cinematic glow, slow breath. */}
-      <motion.div
+      <div
         className="absolute inset-0 mix-blend-screen"
-        animate={reduce ? undefined : { opacity: [0.30, 0.50, 0.30] }}
-        transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
         style={{
+          animation: reduce ? undefined : "atm-a 14s ease-in-out infinite",
+          opacity: 0.3,
           background:
             "radial-gradient(ellipse 44% 34% at 50% 54%, oklch(0.38 0.025 230 / 0.08), transparent 70%)",
           transform: "translateZ(0)",
@@ -41,22 +41,22 @@ export default function HeroAtmosphere() {
       />
 
       {/* Layer 3 — faint copper rim, off-axis, barely there. */}
-      <motion.div
+      <div
         className="absolute inset-0 mix-blend-screen"
-        animate={reduce ? undefined : { opacity: [0.18, 0.32, 0.18] }}
-        transition={{ duration: 18, repeat: Infinity, ease: "easeInOut", delay: 4 }}
         style={{
+          animation: reduce ? undefined : "atm-b 18s ease-in-out 4s infinite",
+          opacity: 0.18,
           background:
             "radial-gradient(ellipse 28% 18% at 76% 24%, oklch(0.55 0.05 50 / 0.05), transparent 70%)",
         }}
       />
 
       {/* Layer 4 — volumetric haze drift, asymmetric. */}
-      <motion.div
+      <div
         className="absolute inset-1"
-        animate={reduce ? undefined : { x: ["-2%", "2%", "-2%"] }}
-        transition={{ duration: 22, repeat: Infinity, ease: "easeInOut" }}
         style={{
+          animation: reduce ? undefined : "atm-c 22s ease-in-out infinite",
+          willChange: "transform",
           background:
             "radial-gradient(ellipse 62% 52% at 32% 58%, oklch(0.08 0.012 232 / 0.12), transparent 65%)",
         }}
@@ -152,20 +152,15 @@ export default function HeroAtmosphere() {
           { x: "62%", y: "22%", d: 38, delay: 3 },
           { x: "30%", y: "52%", d: 32, delay: 8 },
         ].map((p, i) => (
-          <motion.span
+          <span
             key={i}
             className="absolute h-[2px] w-[2px] rounded-full bg-foreground/50"
-            style={{ left: p.x, top: p.y, filter: "blur(0.6px)" }}
-            animate={{
-              opacity: [0, 0.5, 0.2, 0.45, 0],
-              y: [0, -18, -36, -54, -72],
-              x: [0, 4, -2, 6, 0],
-            }}
-            transition={{
-              duration: p.d,
-              repeat: Infinity,
-              ease: "easeInOut",
-              delay: p.delay,
+            style={{
+              left: p.x,
+              top: p.y,
+              filter: "blur(0.6px)",
+              opacity: 0,
+              animation: `atm-dust ${p.d}s ease-in-out ${p.delay}s infinite`,
             }}
           />
         ))}

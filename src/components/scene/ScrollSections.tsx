@@ -323,39 +323,27 @@ function OriginHero() {
       >
         <div className="relative flex flex-col items-center">
           <div className="w-px h-12 sm:h-16 bg-gradient-to-b from-foreground/18 via-foreground/10 to-transparent" />
-          <motion.div
+          <div
             className="absolute top-0 w-[3px] h-[3px] rounded-full"
             style={{
               background: "oklch(0.88 0.04 232 / 0.85)",
               boxShadow: "0 0 6px 1px oklch(0.78 0.06 232 / 0.55)",
               left: "50%",
-              translateX: "-50%",
-            }}
-            animate={{ y: [0, 40, 40], opacity: [0, 1, 0] }}
-            transition={{
-              duration: 1.8,
-              repeat: Infinity,
-              repeatDelay: 0.4,
-              ease: ["easeIn", "easeOut", "easeOut"],
-              times: [0, 0.72, 1],
+              marginLeft: -1.5,
+              opacity: 0,
+              animation: "scroll-dot 2.2s linear infinite",
             }}
           />
         </div>
         <div className="flex flex-col items-center gap-[3px]">
           {[0, 1, 2].map((i) => (
-            <motion.svg
+            <svg
               key={i}
               width="10"
               height="6"
               viewBox="0 0 10 6"
               fill="none"
-              animate={{ opacity: [0.15, 0.65, 0.15] }}
-              transition={{
-                duration: 1.4,
-                repeat: Infinity,
-                delay: i * 0.22,
-                ease: "easeInOut",
-              }}
+              style={{ opacity: 0.15, animation: `scroll-chev 1.4s ease-in-out ${i * 0.22}s infinite` }}
             >
               <path
                 d="M1 1L5 5L9 1"
@@ -365,7 +353,7 @@ function OriginHero() {
                 strokeLinejoin="round"
                 className="text-foreground/60"
               />
-            </motion.svg>
+            </svg>
           ))}
         </div>
       </div>

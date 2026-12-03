@@ -2407,3 +2407,29 @@ body {
 :root[data-theme="light"] .future-mobile-scrim {
   background: linear-gradient(180deg, oklch(0.982 0.005 85 / 0.92) 0%, oklch(0.982 0.005 85 / 0.85) 34%, oklch(0.982 0.005 85 / 0.62) 54%, oklch(0.982 0.005 85 / 0.30) 70%, oklch(0.982 0.005 85 / 0.55) 88%, oklch(0.982 0.005 85 / 0.78) 100%);
 }
+
+/* Ambient loops run as CSS animations (compositor) instead of JS-driven
+   framer-motion tweens, so they cost the main thread nothing while scrolling. */
+@keyframes atm-a { 0%,100% { opacity: .30 } 50% { opacity: .50 } }
+@keyframes atm-b { 0%,100% { opacity: .18 } 50% { opacity: .32 } }
+@keyframes atm-c { 0%,100% { transform: translateX(-2%) } 50% { transform: translateX(2%) } }
+@keyframes atm-dust {
+  0% { opacity: 0; transform: translate(0,0) }
+  25% { opacity: .5; transform: translate(4px,-18px) }
+  50% { opacity: .2; transform: translate(-2px,-36px) }
+  75% { opacity: .45; transform: translate(6px,-54px) }
+  100% { opacity: 0; transform: translate(0,-72px) }
+}
+@keyframes hud-scan {
+  0%,100% { opacity: 0; transform: translateY(8%) }
+  50% { opacity: .85; transform: translateY(92%) }
+}
+@keyframes hud-breathe { 0%,100% { opacity: .85 } 50% { opacity: 1 } }
+@keyframes lat-drift { 0%,100% { opacity: var(--lat-lo) } 50% { opacity: var(--lat-hi) } }
+/* Scroll cue: 1.8s travel + 0.4s pause, as before (times 0 / .72 / 1). */
+@keyframes scroll-dot {
+  0% { opacity: 0; transform: translateY(0) }
+  65.45% { opacity: 1; transform: translateY(40px) }
+  81.8%, 100% { opacity: 0; transform: translateY(40px) }
+}
+@keyframes scroll-chev { 0%,100% { opacity: .15 } 50% { opacity: .65 } }

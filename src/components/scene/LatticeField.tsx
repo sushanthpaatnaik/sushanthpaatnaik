@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 
 /**
  * LatticeField — graphene-inspired hexagonal lattice rendered as an SVG.
@@ -58,8 +58,9 @@ export default function LatticeField({
       preserveAspectRatio="xMidYMid slice"
       className={`pointer-events-none absolute inset-0 h-full w-full ${className}`}
       initial={{ opacity: 0 }}
-      animate={activeDrift ? { opacity: [intensity * 0.6, intensity, intensity * 0.6] } : { opacity: intensity }}
-      transition={activeDrift ? { duration: 14, repeat: Infinity, ease: "easeInOut" } : { duration: 1.4 }}
+      animate={{ opacity: intensity }}
+      transition={{ duration: 1.4 }}
+      style={activeDrift ? ({ "--lat-lo": intensity * 0.6, "--lat-hi": intensity, animation: "lat-drift 14s ease-in-out 1.4s infinite" } as CSSProperties) : undefined}
     >
       <defs>
         <radialGradient id="lattice-fade" cx="50%" cy="50%" r="60%">

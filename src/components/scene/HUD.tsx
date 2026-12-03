@@ -108,18 +108,19 @@ export default function HUD({
                 "linear-gradient(180deg, transparent 0%, oklch(0.967 0 0 / 0.11) 15%, oklch(0.967 0 0 / 0.13) 85%, transparent 100%)",
             }}
           />
-          <motion.div
+          <div
             aria-hidden
             className="absolute left-[8.5px] w-[2px] rounded-full pointer-events-none"
             style={{
               top: 0,
               height: 26,
+              opacity: 0,
+              animation: "hud-scan 10s ease-in-out infinite",
+              willChange: "transform, opacity",
               background:
                 "linear-gradient(180deg, transparent 0%, oklch(0.78 0.06 232 / 0.55) 50%, transparent 100%)",
               mixBlendMode: "screen",
             }}
-            animate={{ y: ["8%", "92%"], opacity: [0, 0.85, 0] }}
-            transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
           />
         </nav>
       </div>
@@ -166,21 +167,15 @@ function ChapterMarker({
       className="relative flex min-h-6 items-center gap-3 pointer-events-auto cursor-pointer bg-transparent border-0 p-0 text-left rounded-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground/40 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
     >
       {/* Active backdrop glow — soft documentary spotlight, breathes when active */}
-      <motion.div
+      <div
         className="absolute -inset-x-4 -inset-y-3 rounded-md pointer-events-none"
         style={{
           background:
             "radial-gradient(ellipse 70% 80% at 28% 50%, oklch(0.71 0.06 232 / 0.12), transparent 78%)",
           filter: "blur(2px)",
-        }}
-        initial={false}
-        animate={{
-          opacity: active ? [0.85, 1, 0.85] : 0,
-        }}
-        transition={{
-          opacity: active
-            ? { duration: 5.5, repeat: Infinity, ease: "easeInOut" }
-            : { duration: 0.8, ease: [0.19, 1, 0.22, 1] },
+          opacity: active ? 0.85 : 0,
+          transition: "opacity 0.8s cubic-bezier(0.19,1,0.22,1)",
+          animation: active ? "hud-breathe 5.5s ease-in-out infinite" : undefined,
         }}
       />
 
