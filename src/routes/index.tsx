@@ -11,7 +11,7 @@ import { WebGLBoundary, webglSupported } from "@/components/scene/WebGLGate";
 
 // CanvasLayer is imported directly (not lazy) so sequence preloading starts
 // on the very first render — the Loader overlay holds the screen until ready.
-import CanvasLayer from "@/components/scene/CanvasLayer";
+import CanvasLayer from "@/components/scene/WorldLayer";
 import ScrollPerf from "@/components/scene/ScrollPerf";
 const SceneDecorations = lazy(() => import("@/components/scene/SceneDecorations"));
 const AmbientAtmosphere = lazy(() => import("@/components/scene/AmbientAtmosphere"));
