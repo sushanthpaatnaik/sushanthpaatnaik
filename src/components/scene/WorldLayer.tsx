@@ -30,10 +30,14 @@ import {
 } from "three";
 import { getScrollLimit } from "@/lib/scroll-limit";
 import { useReducedMotionSafe } from "./useReducedMotionSafe";
-import imgLab from "@/assets/founder-lab-portrait.webp";
-import imgAwards from "@/assets/honor-presidential-trio.webp";
-import imgHead from "@/assets/founder-archival.webp";
-import imgNow from "@/assets/founder-editorial.webp";
+import h0 from "@/assets/early/enabler.webp";
+import h1 from "@/assets/founder-lab-portrait.webp";
+import h2 from "@/assets/hof/award-pranab-trophy.webp";
+import h3 from "@/assets/founder-archival.webp";
+import h4 from "@/assets/innovations/graphene-fabric.webp";
+import h5 from "@/assets/hof/keynote-gmr-innovex.webp";
+import h6 from "@/assets/founder-editorial.webp";
+const IMG_HERO = [h0, h1, h2, h3, h4, h5, h6];
 import filmStill from "@/assets/film-still-origin.webp";
 import { CHAPTER_BANDS, N_CHAPTERS } from "./chapterBands";
 
@@ -415,41 +419,48 @@ function buildWorld(lite: boolean) {
 
 // Real photographs of the founder hang in the world at four stations.
 // Textures load after the first render; each load asks for one more frame.
-function addPhotos(scene: Scene, onLoad: () => void, lite: boolean) {
+function addPhotos(scene: Scene, onLoad: () => void, _lite: boolean) {
   const loader = new TextureLoader();
-  const defs: [string, number, number, number, number, number][] = [
-    // src, station, x, width, aspect(h/w), yaw
-    [imgLab, 1, -7, 11, 809 / 1445, 0.28],
-    [imgHead, 3, -6.5, 8, 1, 0.3],
-    [imgNow, 6, -6.5, 7, 1537 / 1023, 0.3],
+  // One hero per chapter, same slot, same frame, same light.
+  const heroes: [string, number][] = [
+    [IMG_HERO[0], 0],
+    [IMG_HERO[1], 1],
+    [IMG_HERO[2], 2],
+    [IMG_HERO[3], 3],
+    [IMG_HERO[4], 4],
+    [IMG_HERO[5], 5],
+    [IMG_HERO[6], 6],
   ];
-  for (const [src, st, x, w, asp, yaw] of defs) {
-    const h = w * asp;
+  const MAXW = 8.6;
+  const MAXH = 6.2;
+  for (const [src, st] of heroes) {
     const g = new Group();
-    g.position.set(x, 0.6 + h / 2 - 2, -st * STATION + 8);
-    g.rotation.y = yaw;
-    const halo = new Mesh(
-      new PlaneGeometry(w + 0.7, h + 0.7),
-      new MeshBasicMaterial({
-        color: "#69e7de",
-        transparent: true,
-        opacity: 0.35,
-        blending: AdditiveBlending,
-        fog: false,
-        depthWrite: false,
-      }),
-    );
-    halo.position.z = -0.05;
-    g.add(halo);
+    g.position.set(-6.8, 1.4, -st * STATION + 8);
+    g.rotation.y = 0.26;
     const mat = new MeshBasicMaterial({ color: "#000", fog: false });
-    const photo = new Mesh(new PlaneGeometry(w, h), mat);
+    const photo = new Mesh(new PlaneGeometry(1, 1), mat);
+    photo.scale.set(MAXW, MAXH, 1);
     g.add(photo);
+    const rim = new Mesh(
+      new PlaneGeometry(1, 1),
+      new MeshBasicMaterial({ color: "#69e7de", transparent: true, opacity: 0.22, blending: AdditiveBlending, fog: false, depthWrite: false }),
+    );
+    rim.position.z = -0.05;
+    g.add(rim);
     scene.add(g);
     loader.load(src, (t) => {
       t.colorSpace = SRGBColorSpace;
-      if (lite) t.generateMipmaps = true;
+      const asp = t.image.width / t.image.height;
+      let w = MAXW;
+      let h = w / asp;
+      if (h > MAXH) {
+        h = MAXH;
+        w = h * asp;
+      }
+      photo.scale.set(w, h, 1);
+      rim.scale.set(w + 0.35, h + 0.35, 1);
       mat.map = t;
-      mat.color.set("#ffffff");
+      mat.color.set("#e9eef0");
       mat.needsUpdate = true;
       onLoad();
     });
@@ -486,7 +497,8 @@ function addJourney(scene: Scene, lite: boolean) {
     new Points(
       geo,
       new PointsMaterial({
-        size: 0.35,
+        size: 0.22,
+        opacity: 0.55,
         vertexColors: true,
         transparent: true,
         blending: AdditiveBlending,
@@ -495,21 +507,6 @@ function addJourney(scene: Scene, lite: boolean) {
       }),
     ),
   );
-  for (let i = 0; i < N_CHAPTERS; i++) {
-    const beam = new Mesh(
-      new CylinderGeometry(0.06, 0.9, 40, 10, 1, true),
-      new MeshBasicMaterial({
-        color: i < 3 ? "#ffb86b" : "#69e7de",
-        transparent: true,
-        opacity: 0.12,
-        blending: AdditiveBlending,
-        depthWrite: false,
-        side: 2,
-      }),
-    );
-    beam.position.set(Math.sin((i * 1.7)) * 3.2 + 1.2, 18, -i * STATION + 10);
-    scene.add(beam);
-  }
 }
 
 // Image world: every real photo from the site becomes a plane in space,

@@ -5,6 +5,7 @@ import ScrollSections from "@/components/scene/ScrollSections";
 import Nav from "@/components/scene/Nav";
 import Loader, { LOADER_SESSION_KEY } from "@/components/scene/Loader";
 import HUD from "@/components/scene/HUD";
+import JourneyTimeline from "@/components/scene/JourneyTimeline";
 import MobileCTABar from "@/components/scene/MobileCTABar";
 import { useLenis } from "@/components/scene/useLenis";
 import { WebGLBoundary, webglSupported } from "@/components/scene/WebGLGate";
@@ -396,6 +397,7 @@ function Index() {
       >
         <Nav />
         <HUD scrollProgress={scrollProgress} lenisRef={lenisRef} />
+        <JourneyTimeline />
         <MobileCTABar />
         {/*
          * z-[10]: explicit stacking context ensures ALL section content
