@@ -25,9 +25,15 @@ import {
   Vector3,
   WebGLRenderer,
   WireframeGeometry,
+  TextureLoader,
+  SRGBColorSpace,
 } from "three";
 import { getScrollLimit } from "@/lib/scroll-limit";
 import { useReducedMotionSafe } from "./useReducedMotionSafe";
+import imgLab from "@/assets/founder-lab-portrait.webp";
+import imgAwards from "@/assets/honor-presidential-trio.webp";
+import imgHead from "@/assets/founder-archival.webp";
+import imgNow from "@/assets/founder-editorial.webp";
 import filmStill from "@/assets/film-still-origin.webp";
 import { CHAPTER_BANDS, N_CHAPTERS } from "./chapterBands";
 
@@ -407,6 +413,50 @@ function buildWorld(lite: boolean) {
   return scene;
 }
 
+// Real photographs of the founder hang in the world at four stations.
+// Textures load after the first render; each load asks for one more frame.
+function addPhotos(scene: Scene, onLoad: () => void, lite: boolean) {
+  const loader = new TextureLoader();
+  const defs: [string, number, number, number, number, number][] = [
+    // src, station, x, width, aspect(h/w), yaw
+    [imgLab, 1, -7, 11, 809 / 1445, 0.28],
+    [imgAwards, 2, -7.5, 12, 1024 / 1536, 0.3],
+    [imgHead, 3, -6.5, 8, 1, 0.3],
+    [imgNow, 6, -6.5, 7, 1537 / 1023, 0.3],
+  ];
+  for (const [src, st, x, w, asp, yaw] of defs) {
+    const h = w * asp;
+    const g = new Group();
+    g.position.set(x, 2.2 + h / 2 - 2, -st * STATION + 8);
+    g.rotation.y = yaw;
+    const halo = new Mesh(
+      new PlaneGeometry(w + 0.7, h + 0.7),
+      new MeshBasicMaterial({
+        color: "#69e7de",
+        transparent: true,
+        opacity: 0.35,
+        blending: AdditiveBlending,
+        fog: false,
+        depthWrite: false,
+      }),
+    );
+    halo.position.z = -0.05;
+    g.add(halo);
+    const mat = new MeshBasicMaterial({ color: "#000", fog: false });
+    const photo = new Mesh(new PlaneGeometry(w, h), mat);
+    g.add(photo);
+    scene.add(g);
+    loader.load(src, (t) => {
+      t.colorSpace = SRGBColorSpace;
+      if (lite) t.generateMipmaps = true;
+      mat.map = t;
+      mat.color.set("#ffffff");
+      mat.needsUpdate = true;
+      onLoad();
+    });
+  }
+}
+
 export default function WorldLayer({ onReady, onProgress }: Props) {
   const reduce = useReducedMotionSafe();
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -442,6 +492,7 @@ export default function WorldLayer({ onReady, onProgress }: Props) {
     }
     const dprCap = lite ? 1 : 1.5;
     const scene = buildWorld(lite);
+    addPhotos(scene, () => { lastKey = ""; schedule(); }, lite);
     const camera = new PerspectiveCamera(60, 1, 0.5, 400);
     const sky = new Color();
     const target = new Vector3();
