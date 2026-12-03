@@ -23,9 +23,8 @@ export type EffectiveTheme = "light" | "dark";
 
 export const THEME_KEY = "sp-theme";
 
-/** No routes ignore the preference any more. Kept as a function so callers
- *  (Nav, ThemeSelector) keep a single place to ask. */
-export const isForcedDarkRoute = (_pathname: string) => false;
+/** The homepage looks identical in every theme: it ignores the preference. */
+export const isForcedDarkRoute = (pathname: string) => pathname === "/";
 
 /**
  * The fixed window, kept only as the fallback for a timezone the solar table
@@ -135,7 +134,8 @@ var d=document.documentElement,p=null;
 try{localStorage.removeItem(${JSON.stringify(THEME_KEY)});p=sessionStorage.getItem(${JSON.stringify(THEME_KEY)})}catch(e){}
 if(p!=="light"&&p!=="dark"&&p!=="auto")p="auto";
 var t;
-if(p!=="auto"){t=p}
+if(location.pathname==="/"){t="dark"}
+else if(p!=="auto"){t=p}
 else{
 ${SOLAR_INLINE}
 var up=__sunUp();
