@@ -272,7 +272,12 @@ export default function CanvasLayer({ onReady, onProgress, lenisRef }: CanvasLay
     // authored 1280x720 HD set, not a full-HD decode resized on the main path.
     // Portrait touch retains the existing 500x1080 centre-cropped masters.
     const isPortrait = window.innerHeight >= window.innerWidth;
-    const compactDesktop = !isTouch && window.innerWidth <= 1600;
+    // Weak desktops (<=4 cores or <=4 GB RAM) take the 720p set too: far
+    // fewer pixels to decode and draw per frame, same footage.
+    const weakDevice =
+      (navigator.hardwareConcurrency || 8) <= 4 ||
+      ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 4;
+    const compactDesktop = !isTouch && (window.innerWidth <= 1600 || weakDevice);
     const framesPath = (path: string) => isTouch
       ? `${path}/${isPortrait ? "p" : "m"}`
       : compactDesktop ? `${path}/hd` : path;
