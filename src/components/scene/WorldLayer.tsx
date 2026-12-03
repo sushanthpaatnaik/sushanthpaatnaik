@@ -420,14 +420,13 @@ function addPhotos(scene: Scene, onLoad: () => void, lite: boolean) {
   const defs: [string, number, number, number, number, number][] = [
     // src, station, x, width, aspect(h/w), yaw
     [imgLab, 1, -7, 11, 809 / 1445, 0.28],
-    [imgAwards, 2, -7.5, 12, 1024 / 1536, 0.3],
     [imgHead, 3, -6.5, 8, 1, 0.3],
     [imgNow, 6, -6.5, 7, 1537 / 1023, 0.3],
   ];
   for (const [src, st, x, w, asp, yaw] of defs) {
     const h = w * asp;
     const g = new Group();
-    g.position.set(x, 2.2 + h / 2 - 2, -st * STATION + 8);
+    g.position.set(x, 0.6 + h / 2 - 2, -st * STATION + 8);
     g.rotation.y = yaw;
     const halo = new Mesh(
       new PlaneGeometry(w + 0.7, h + 0.7),
@@ -455,6 +454,128 @@ function addPhotos(scene: Scene, onLoad: () => void, lite: boolean) {
       onLoad();
     });
   }
+}
+
+// The journey line: a ribbon of light along the camera path, brighter at
+// each chapter station, with beams of light marking the stations.
+function addJourney(scene: Scene, lite: boolean) {
+  const n = lite ? 260 : 600;
+  const pos = new Float32Array(n * 3);
+  const col = new Float32Array(n * 3);
+  const a = new Color("#ffb86b");
+  const b = new Color("#69e7de");
+  const c = new Color();
+  for (let i = 0; i < n; i++) {
+    const u = i / (n - 1);
+    const f = u * (N_CHAPTERS - 1);
+    const sway = Math.sin(f * 1.7);
+    const wob = (((i * 7919) % 13) - 6) * 0.02;
+    pos[i * 3] = sway * 3.2 + 1.2 + wob;
+    pos[i * 3 + 1] = 1.5 + Math.cos(f * 1.3) * 1.2 - 2.4 + wob;
+    pos[i * 3 + 2] = 24 - u * FLIGHT - 14;
+    c.copy(a).lerp(b, u);
+    const near = 0.55 + 0.45 * Math.pow(Math.cos((f % 1) * Math.PI * 2), 2);
+    col[i * 3] = c.r * near;
+    col[i * 3 + 1] = c.g * near;
+    col[i * 3 + 2] = c.b * near;
+  }
+  const geo = new BufferGeometry();
+  geo.setAttribute("position", new BufferAttribute(pos, 3));
+  geo.setAttribute("color", new BufferAttribute(col, 3));
+  scene.add(
+    new Points(
+      geo,
+      new PointsMaterial({
+        size: 0.35,
+        vertexColors: true,
+        transparent: true,
+        blending: AdditiveBlending,
+        depthWrite: false,
+        fog: false,
+      }),
+    ),
+  );
+  for (let i = 0; i < N_CHAPTERS; i++) {
+    const beam = new Mesh(
+      new CylinderGeometry(0.06, 0.9, 40, 10, 1, true),
+      new MeshBasicMaterial({
+        color: i < 3 ? "#ffb86b" : "#69e7de",
+        transparent: true,
+        opacity: 0.12,
+        blending: AdditiveBlending,
+        depthWrite: false,
+        side: 2,
+      }),
+    );
+    beam.position.set(Math.sin((i * 1.7)) * 3.2 + 1.2, 18, -i * STATION + 10);
+    scene.add(beam);
+  }
+}
+
+// Image world: every real photo from the site becomes a plane in space,
+// layered at several depths so camera travel gives true parallax.
+const IMG_WORLD = import.meta.env.VITE_IMG_WORLD === "1";
+const A = "/src/assets/";
+const IMG_SETS: string[][] = [
+  ["early/solka", "early/enabler", "scene-early-workshop", "scene-about-notebook"],
+  ["early/shewatch", "early/supersense", "early/powergen", "early/rectofit", "scene-02-ideate"],
+  ["hof/award-kalam", "hof/award-pratibha-patil", "hof/award-pranab-trophy", "honor-awards-cinematic", "hof/award-pranab-mukherjee"],
+  ["hof/fellowship-mit-lab", "hof/fellowship-nasa", "honor-mit-fab", "honor-mit-tr35", "honor-intel-iris"],
+  ["innovations/graphene-fabric", "innovations/graphyre", "innovations/voltaphene", "innovations/graphosite", "innovations/thermaphene"],
+  ["hof/keynote-gmr-innovex", "hof/honor-nitin-gadkari", "hof/honor-ministry-power-bee", "hof/honor-ieema-finalists", "innovations/hydrocell"],
+  ["hof/keynote-silicon-valley", "hof/honor-startup20-g20", "hof/keynote-josh-talks", "hof/honor-brics-diplomat", "scene-future-signal"],
+];
+const IMG_URLS = import.meta.glob("/src/assets/**/*.webp", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
+
+function addImageWorld(scene: Scene, onLoad: () => void, lite: boolean) {
+  const loader = new TextureLoader();
+  const r = rng(21);
+  const stations: { loaded: boolean; mats: [MeshBasicMaterial, string][] }[] = [];
+  IMG_SETS.forEach((set, st) => {
+    const entry = { loaded: false, mats: [] as [MeshBasicMaterial, string][] };
+    const list = lite ? set.slice(0, 3) : set;
+    list.forEach((name, k) => {
+      const url = IMG_URLS[A + name + ".webp"];
+      if (!url) return;
+      const big = k % 2 === 0;
+      const w = big ? 8 + r() * 4 : 4 + r() * 2.5;
+      const h = w * (0.62 + r() * 0.35);
+      const depth = (k - 1) * 9 + r() * 6; // layers in front and behind
+      const left = k % 3 !== 2;
+      const x = left ? -(7 + r() * 9) : 11 + r() * 6;
+      const y = -1.5 + r() * 6.5;
+      const g = new Group();
+      g.position.set(x, y, -st * STATION + 4 - depth);
+      g.rotation.y = left ? 0.3 + r() * 0.2 : -0.4;
+      const mat = new MeshBasicMaterial({ color: "#000", fog: true, transparent: true, opacity: big ? 0.9 : 0.7 });
+      g.add(new Mesh(new PlaneGeometry(w, h), mat));
+      const halo = new Mesh(
+        new PlaneGeometry(w + 0.4, h + 0.4),
+        new MeshBasicMaterial({ color: st < 3 ? "#ffb86b" : "#69e7de", transparent: true, opacity: 0.18, blending: AdditiveBlending, depthWrite: false }),
+      );
+      halo.position.z = -0.04;
+      g.add(halo);
+      scene.add(g);
+      entry.mats.push([mat, url]);
+    });
+    stations.push(entry);
+  });
+  // Load a station's textures when the camera is within ~1.5 stations.
+  return (f: number) => {
+    stations.forEach((s, i) => {
+      if (s.loaded || Math.abs(i - f) > 1.6) return;
+      s.loaded = true;
+      s.mats.forEach(([mat, url]) =>
+        loader.load(url, (t) => {
+          t.colorSpace = SRGBColorSpace;
+          mat.map = t;
+          mat.color.set("#ffffff");
+          mat.needsUpdate = true;
+          onLoad();
+        }),
+      );
+    });
+  };
 }
 
 export default function WorldLayer({ onReady, onProgress }: Props) {
@@ -492,6 +613,8 @@ export default function WorldLayer({ onReady, onProgress }: Props) {
     }
     const dprCap = lite ? 1 : 1.5;
     const scene = buildWorld(lite);
+    addJourney(scene, lite);
+    const loadNear = IMG_WORLD ? addImageWorld(scene, () => { lastKey = ""; schedule(); }, lite) : null;
     addPhotos(scene, () => { lastKey = ""; schedule(); }, lite);
     const camera = new PerspectiveCamera(60, 1, 0.5, 400);
     const sky = new Color();
@@ -531,6 +654,7 @@ export default function WorldLayer({ onReady, onProgress }: Props) {
         if (p >= a0 && p <= a1) f = c + (p - a0) / (a1 - a0);
         else if (p > a1) f = c + 1;
       }
+      loadNear?.(f);
       const z = -(f / (N_CHAPTERS - 1)) * FLIGHT + 24;
       const sway = Math.sin(f * 1.7);
       camera.position.set(sway * 3.2, 1.5 + Math.cos(f * 1.3) * 1.2, z);
