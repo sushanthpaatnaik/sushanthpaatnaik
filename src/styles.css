@@ -2433,3 +2433,9 @@ body {
   81.8%, 100% { opacity: 0; transform: translateY(40px) }
 }
 @keyframes scroll-chev { 0%,100% { opacity: .15 } 50% { opacity: .65 } }
+
+/* Ambient loops pause while the page is scrolling, so the main thread and the
+   blend layers only repaint for the scroll itself. Resumes ~180 ms after. */
+html.is-scrolling *, html.is-scrolling *::before, html.is-scrolling *::after {
+  animation-play-state: paused !important;
+}

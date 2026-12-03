@@ -32,10 +32,21 @@ export function useLenis(onScroll?: (progress: number) => void) {
         const progress = limit > 0 ? Math.min(Math.max(window.scrollY / limit, 0), 1) : 0;
         onScroll?.(progress);
       };
+      let scrollTimer = 0;
+      const root = document.documentElement;
+      const markScrolling = () => {
+        root.classList.add("is-scrolling");
+        window.clearTimeout(scrollTimer);
+        scrollTimer = window.setTimeout(() => root.classList.remove("is-scrolling"), 180);
+      };
+      window.addEventListener("scroll", markScrolling, { passive: true });
       window.addEventListener("scroll", onNativeScroll, { passive: true });
       onNativeScroll();
       return () => {
         window.removeEventListener("scroll", onNativeScroll);
+        window.removeEventListener("scroll", markScrolling);
+        window.clearTimeout(scrollTimer);
+        root.classList.remove("is-scrolling");
         lenisRef.current = null;
       };
     }
