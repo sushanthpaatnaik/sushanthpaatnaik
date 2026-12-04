@@ -271,18 +271,23 @@ export default function CanvasLayer({ onReady, onProgress, lenisRef }: CanvasLay
     // Keep full-HD masters on large desktops. Laptop-sized viewports use an
     // authored 1280x720 HD set, not a full-HD decode resized on the main path.
     // Portrait touch retains the existing 500x1080 centre-cropped masters.
-    const isPortrait = window.innerHeight >= window.innerWidth;
+    const vAspect = window.innerWidth / Math.max(1, window.innerHeight);
+    // Foldable-open and small tablets (about 0.75-1.3 wide:high): neither the
+    // 9:16 set (cropped to a thin middle band) nor the 480p landscape set
+    // (upscaled ~2.5x) suits them, so they take the 720p 16:9 set.
+    const squareTouch = window.matchMedia("(pointer: coarse)").matches && vAspect > 0.75 && vAspect <= 1.3;
+    const isPortrait = window.innerHeight >= window.innerWidth && !squareTouch;
     // Weak desktops (<=4 cores or <=4 GB RAM) take the 720p set too: far
     // fewer pixels to decode and draw per frame, same footage.
     const weakDevice =
       (navigator.hardwareConcurrency || 8) <= 4 ||
       ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 4;
     const compactDesktop = !isTouch && (window.innerWidth <= 1600 || weakDevice);
-    const framesPath = (path: string) => isTouch
+    const framesPath = (path: string) => squareTouch ? `${path}/hd` : isTouch
       ? `${path}/${isPortrait ? "p" : "m"}`
       : compactDesktop ? `${path}/hd` : path;
-    const SOURCE_W = isTouch ? (isPortrait ? 608 : 854) : compactDesktop ? 1280 : 1920;
-    const SOURCE_H = isTouch ? (isPortrait ? 1080 : 480) : compactDesktop ? 720 : 1080;
+    const SOURCE_W = squareTouch ? 1280 : isTouch ? (isPortrait ? 608 : 854) : compactDesktop ? 1280 : 1920;
+    const SOURCE_H = squareTouch ? 720 : isTouch ? (isPortrait ? 1080 : 480) : compactDesktop ? 720 : 1080;
     const makeBitmap = (blob: Blob): Promise<ImageBitmap> => createImageBitmap(blob);
     // Touch fetches every 2nd frame (canonical even parity), the density the
     // film shipped at on 2026-11-17 through 23, when it was measured on real
@@ -298,7 +303,7 @@ export default function CanvasLayer({ onReady, onProgress, lenisRef }: CanvasLay
     // 33 desktop frames instead of 81: 116MiB at 720p / 261MiB at 1080p.
     // HTTP caching makes evicted frames cheap to revisit without retaining
     // hundreds of megabytes of decoded surfaces in a background tab.
-    const RETAIN_RADIUS = isTouch ? 30 : 20;
+    const RETAIN_RADIUS = squareTouch ? 20 : isTouch ? 30 : 20;
 
     // ── Critical frame threshold ──────────────────────────────────────────────
     // Scroll is locked until this many opening frames are decoded and drawn.
