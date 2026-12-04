@@ -1181,7 +1181,7 @@ function FutureContent() {
           25 Innovations · 6 Ventures
         </p>
         {/* CTA row */}
-        <div className="mt-[clamp(1.5rem,4.6vh,2.75rem)] flex flex-col items-center justify-center gap-4 sm:flex-row sm:items-center sm:gap-5 stage-ls:flex-row stage-ls:gap-5">
+        <div className="mt-[clamp(1.5rem,4.6vh,2.75rem)] flex flex-col flex-wrap items-center justify-center gap-4 sm:flex-row sm:items-center sm:gap-5 stage-ls:flex-row stage-ls:gap-5">
           <Link to="/contact" className="btn-cinematic btn-cinematic-atmospheric">
             Begin a conversation
           </Link>{" "}

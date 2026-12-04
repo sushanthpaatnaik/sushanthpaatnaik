@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from "react";
 
 export const LOADER_SESSION_KEY = "sp_preloader_seen";
 
-const MIN_SHOW_MS  = 1_400;
+const MIN_SHOW_MS  = 600;
 const FAILSAFE_MS  = 8_000;
-const PAUSE_MS     = 200;
+const PAUSE_MS     = 100;
 const FADE_OUT_MS  = 400;
 
 /**
