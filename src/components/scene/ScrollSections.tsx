@@ -544,9 +544,9 @@ function useReveal(sp: MotionValue<number>, [from, to]: RevealWindow, rise: numb
    three. */
 const HALL_VEIL = {
   laptop:
-    "linear-gradient(180deg, rgba(0,0,0,0.80) 0%, rgba(0,0,0,0.78) 8%, rgba(0,0,0,0.62) 13%, rgba(0,0,0,0.62) 30%, rgba(0,0,0,0.76) 46%, rgba(0,0,0,0.80) 100%)",
+    "linear-gradient(180deg, rgba(0,0,0,0.62) 0%, rgba(0,0,0,0.40) 22%, rgba(0,0,0,0.08) 45%, rgba(0,0,0,0) 100%)",
   phone:
-    "linear-gradient(180deg, rgba(0,0,0,0.80) 0%, rgba(0,0,0,0.72) 30%, rgba(0,0,0,0.76) 56%, rgba(0,0,0,0.80) 100%)",
+    "linear-gradient(180deg, rgba(0,0,0,0.62) 0%, rgba(0,0,0,0.42) 30%, rgba(0,0,0,0.06) 52%, rgba(0,0,0,0) 100%)",
 } as const;
 
 function HallVeil({ variant }: { variant: keyof typeof HALL_VEIL }) {
@@ -653,7 +653,7 @@ function PresidentialContent({
        pt matching the fixed header, so the block centres in the frame below
        the chrome rather than in the raw viewport. This is the tallest
        composition on the page. */
-    <div className="relative w-full h-full flex items-center justify-center px-5 sm:px-6 lg:px-24 xl:px-28 md:pt-[68px] max-md:stage-ls:pt-14">
+    <div className="relative w-full h-full flex items-start justify-center px-5 sm:px-6 lg:px-24 xl:px-28 pt-[96px] md:pt-[104px] max-md:stage-ls:pt-16">
       <HallVeil variant="laptop" />
       <div className="relative z-10 mx-auto w-full max-w-6xl">
         <div className="film-copy relative">
@@ -688,29 +688,7 @@ function PresidentialContent({
           </div>
         </div>
 
-        {/* The row is capped by viewport height as well as by the column.
-            Three 4:3 plates of height H are 4H wide plus the gaps, and the
-            rest of this block — eyebrow, headline, captions, the line under
-            the gallery — and the header above it take about 400px between
-            them, so the plates get what is left: 400vh - 1552px of width.
-            That only bites below about 650px of height. Under it the row
-            falls back to 92vh of width, which on a phone held sideways is
-            three plates about 80px tall: small, but nothing is clipped and
-            nothing scrolls inside the chapter. The line under the gallery
-            shares the cap, so its two ends sit under the gallery's edges. */}
-        <div style={{ maxWidth: "clamp(15rem, max(calc(400vh - 1552px), 92vh), 100%)" }}>
-          <div className="mt-7 lg:mt-9 [@media(max-height:560px)]:mt-3 grid grid-cols-3 gap-4 lg:gap-5">
-            {PRESIDENTIAL_PLATES.map((p, i) => (
-              <motion.div
-                key={p.caption}
-                className="min-w-0"
-                style={{ opacity: plates[i].opacity, y: plates[i].y, willChange: wc }}
-              >
-                <ArchivePlate plate={p} armed={armed} />
-              </motion.div>
-            ))}
-          </div>
-
+        <div>
           {/* What the three are, and where the rest is. Two flex items, so
               the explicit space keeps "…2008–2013" and "View Presidential
               Archive" apart for anything that does not execute CSS. Below
@@ -721,7 +699,7 @@ function PresidentialContent({
             style={{ opacity: foot.opacity, y: foot.y, willChange: wc }}
           >
             <p className="text-[12.5px] lg:text-[13px] leading-snug text-foreground/85 [@media(max-height:560px)]:hidden">
-              Selected moments from the Presidential recognition archive · 2008–2013
+              The awards are in the film above · 2008–2013
             </p>{" "}
             <Link to="/recognitions" className={CHAPTER_LINK}>
               View Presidential Archive →
@@ -782,30 +760,7 @@ function PresidentialMobile({
         </h2>
       </div>
 
-      {/* One archive photograph at a time. They share a box, so they hand
-          over in sequence like every other staged state on this page. */}
-      {/* The photograph's box is placed, not flowed, so it has to clear the
-          headline at every size. On a 320x568 phone 27.5% left four pixels
-          under the second line — and nothing at all once the eyebrow wrapped,
-          which at 0.42em tracking it did: "Three Presidents of India." sat
-          behind the picture. The eyebrow now fits that width, and under 600px
-          of height the box starts lower. */}
       <div className="film-copy film-copy-bleed absolute inset-x-6 top-[27.5%] stage-ps:top-[30%] z-10">
-        {/* Reserves the height of a plate and its caption, so the copy below
-            sits in the same place whichever photograph is showing. */}
-        <div className="invisible" aria-hidden>
-          <div className="aspect-[4/3]" />
-          <div className="mt-2.5 h-[2.6rem]" />
-        </div>
-        {PRESIDENTIAL_PLATES.map((p, i) => (
-          <motion.div
-            key={p.caption}
-            className="absolute inset-0"
-            style={{ opacity: plateOps[i] }}
-          >
-            <ArchivePlate plate={p} armed={armed} />
-          </motion.div>
-        ))}
         {/* On a phone under 700px tall the photograph, its caption, these two
             lines and the link do not all clear the action bar, so the lines
             step back and the link keeps its place. */}

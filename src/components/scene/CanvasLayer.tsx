@@ -39,7 +39,7 @@ import { N_CHAPTERS, getChapterFromProgress, gradeOpacityAt } from "./chapterBan
 // order, which put the hall behind the materials copy and the lattice under
 // the closing chapter. A non-uniform map could not have fixed that — it trades
 // a visible stutter for nothing — so the fix went into the frames instead.
-const SEQUENCE_PATH = "inventor-story-481-lite";
+const SEQUENCE_PATH = "inventor-story-cut7";
 // 481 frames: frames 0-226 of the 1080p 24fps master, with each scene slowed
 // by its own whole number so that it lasts as long as its chapter.
 //
@@ -281,7 +281,7 @@ export default function CanvasLayer({ onReady, onProgress, lenisRef }: CanvasLay
     const framesPath = (path: string) => isTouch
       ? `${path}/${isPortrait ? "p" : "m"}`
       : compactDesktop ? `${path}/hd` : path;
-    const SOURCE_W = isTouch ? (isPortrait ? 500 : 854) : compactDesktop ? 1280 : 1920;
+    const SOURCE_W = isTouch ? (isPortrait ? 608 : 854) : compactDesktop ? 1280 : 1920;
     const SOURCE_H = isTouch ? (isPortrait ? 1080 : 480) : compactDesktop ? 720 : 1080;
     const makeBitmap = (blob: Blob): Promise<ImageBitmap> => createImageBitmap(blob);
     // Touch fetches every 2nd frame (canonical even parity), the density the
@@ -1070,7 +1070,7 @@ export default function CanvasLayer({ onReady, onProgress, lenisRef }: CanvasLay
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            "linear-gradient(180deg, oklch(0.03 0.006 260 / 0.38) 0%, oklch(0.03 0.006 260 / 0.12) 48%, oklch(0.03 0.006 260 / 0.42) 100%)",
+            "linear-gradient(180deg, oklch(0.03 0.006 260 / 0.20) 0%, oklch(0.03 0.006 260 / 0.03) 48%, oklch(0.03 0.006 260 / 0.24) 100%)",
         }}
       />
 
@@ -1079,26 +1079,11 @@ export default function CanvasLayer({ onReady, onProgress, lenisRef }: CanvasLay
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            "radial-gradient(ellipse at center, transparent 52%, oklch(0.02 0.006 260 / 0.50) 100%)",
+            "radial-gradient(ellipse at center, transparent 60%, oklch(0.02 0.006 260 / 0.22) 100%)",
         }}
       />
 
-      {/* Bottom-right corner deepener — cinematic diagonal shadow. Originally
-          added to cover a provenance mark baked into the old per-chapter
-          source clips. The inventor film carried one in the same corner, a
-          static sparkle centred on (1740, 900) of the 1920x1080 frame; that
-          was un-blended from the frames themselves, so this overlay is not
-          what hides it. It does sit over the repaired patch, which is a
-          second reason to leave it exactly as it is. */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background: [
-            "linear-gradient(225deg, oklch(0.01 0.003 260 / 0.99) 0%, oklch(0.01 0.003 260 / 0.99) 13%, oklch(0.01 0.003 260 / 0.86) 22%, oklch(0.01 0.003 260 / 0.40) 36%, transparent 50%)",
-            "radial-gradient(ellipse 50% 42% at 100% 100%, oklch(0.01 0.003 260 / 0.92) 0%, transparent 65%)",
-          ].join(", "),
-        }}
-      />
+      {/* Corner deepener removed for cut 7: the new footage carries no baked-in mark to hide. */}
 
       {/* Top / bottom cinematic letterbox frames */}
       <div
