@@ -303,7 +303,7 @@ export default function CanvasLayer({ onReady, onProgress, lenisRef }: CanvasLay
     // 33 desktop frames instead of 81: 116MiB at 720p / 261MiB at 1080p.
     // HTTP caching makes evicted frames cheap to revisit without retaining
     // hundreds of megabytes of decoded surfaces in a background tab.
-    const RETAIN_RADIUS = squareTouch ? 20 : isTouch ? 30 : 20;
+    const RETAIN_RADIUS = squareTouch ? 30 : isTouch ? 45 : 20;
 
     // ── Critical frame threshold ──────────────────────────────────────────────
     // Scroll is locked until this many opening frames are decoded and drawn.
@@ -623,6 +623,7 @@ export default function CanvasLayer({ onReady, onProgress, lenisRef }: CanvasLay
       : kbps < 900 ? 4
       : MAX_INFLIGHT;
 
+    const scrollDirRef = { current: 1 };
     const pending = new Set<number>();
     let inFlight = 0;
 
@@ -638,7 +639,10 @@ export default function CanvasLayer({ onReady, onProgress, lenisRef }: CanvasLay
         const head = playheadRef.current >= 0 ? playheadRef.current : 0;
         let best = -1, bestD = Infinity;
         for (const f of pending) {
-          const d = Math.abs(f - head);
+          // Frames behind the scroll direction wait twice as long as frames
+          // ahead at the same distance, so a fling lands on ready frames.
+          const behind = (f - head) * scrollDirRef.current < 0;
+          const d = Math.abs(f - head) * (behind ? 2 : 1);
           if (d < bestD) { bestD = d; best = f; }
         }
         if (best < 0) return;
@@ -660,7 +664,13 @@ export default function CanvasLayer({ onReady, onProgress, lenisRef }: CanvasLay
     const warmed = new Set<number>();
     let warmActive = 0;
     const warmNext = () => {
-      if (destroyed || saveData || isTouch) return;
+      if (destroyed || saveData) return;
+      // Touch: idle byte prefetch only on a fast link, so a first scroll on
+      // wifi or 4G finds frames in the HTTP cache instead of the network.
+      if (isTouch) {
+        const et = (navigator as Navigator & { connection?: { effectiveType?: string } }).connection?.effectiveType;
+        if (et && et !== "4g") return;
+      }
       while (warmActive < 2) {
         if (inFlight > 0 || pending.size > 0) { setTimeout(warmNext, 400); return; }
         const head = Math.max(0, playheadRef.current);
@@ -931,6 +941,9 @@ export default function CanvasLayer({ onReady, onProgress, lenisRef }: CanvasLay
       // hitch, which is not a trade worth making.
       const RECENTRE_EVERY = 8;
       if (Math.abs(fi - lastEvictAtRef.current) >= RECENTRE_EVERY || lastEvictAtRef.current < 0) {
+        if (lastEvictAtRef.current >= 0 && fi !== lastEvictAtRef.current) {
+          scrollDirRef.current = fi > lastEvictAtRef.current ? 1 : -1;
+        }
         lastEvictAtRef.current = fi;
         const lo = Math.max(0, fi - RETAIN_RADIUS);
         const hi = Math.min(LAST_FRAME, fi + RETAIN_RADIUS);
