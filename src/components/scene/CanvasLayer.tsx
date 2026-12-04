@@ -298,7 +298,7 @@ export default function CanvasLayer({ onReady, onProgress, lenisRef }: CanvasLay
     // 33 desktop frames instead of 81: 116MiB at 720p / 261MiB at 1080p.
     // HTTP caching makes evicted frames cheap to revisit without retaining
     // hundreds of megabytes of decoded surfaces in a background tab.
-    const RETAIN_RADIUS = isTouch ? 55 : 20;
+    const RETAIN_RADIUS = isTouch ? 30 : 20;
 
     // ── Critical frame threshold ──────────────────────────────────────────────
     // Scroll is locked until this many opening frames are decoded and drawn.
@@ -655,7 +655,7 @@ export default function CanvasLayer({ onReady, onProgress, lenisRef }: CanvasLay
     const warmed = new Set<number>();
     let warmActive = 0;
     const warmNext = () => {
-      if (destroyed || saveData) return;
+      if (destroyed || saveData || isTouch) return;
       while (warmActive < 2) {
         if (inFlight > 0 || pending.size > 0) { setTimeout(warmNext, 400); return; }
         const head = Math.max(0, playheadRef.current);
