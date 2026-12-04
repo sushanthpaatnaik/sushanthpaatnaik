@@ -298,7 +298,7 @@ export default function CanvasLayer({ onReady, onProgress, lenisRef }: CanvasLay
     // 33 desktop frames instead of 81: 116MiB at 720p / 261MiB at 1080p.
     // HTTP caching makes evicted frames cheap to revisit without retaining
     // hundreds of megabytes of decoded surfaces in a background tab.
-    const RETAIN_RADIUS = isTouch ? 55 : 16;
+    const RETAIN_RADIUS = isTouch ? 55 : 20;
 
     // ── Critical frame threshold ──────────────────────────────────────────────
     // Scroll is locked until this many opening frames are decoded and drawn.
@@ -593,7 +593,7 @@ export default function CanvasLayer({ onReady, onProgress, lenisRef }: CanvasLay
     // than the bandwidth actually available to this tab. An EWMA over frames
     // this page has really fetched needs no API and adapts to a link that
     // degrades mid-visit.
-    const MAX_INFLIGHT = isTouch ? 6 : 3;
+    const MAX_INFLIGHT = isTouch ? 8 : 6;
     // Ramp UP from a small cap rather than down from a large one. Starting
     // optimistic made the adaptation useless: the very first burst is the one
     // that decides how long the preloader sits there, and it goes out before
@@ -643,6 +643,39 @@ export default function CanvasLayer({ onReady, onProgress, lenisRef }: CanvasLay
         loadFrame(best).finally(() => { inFlight--; pump(); });
       }
     };
+
+    // Whole-film byte prefetch (cut 7). Bytes only, no decode: the response is
+    // read to completion so it lands in the HTTP cache (frames are cached for
+    // 30 days), and nothing is turned into a bitmap, so it cannot bunch
+    // decodes on the main thread. When the reader scrolls into a stretch, the
+    // frame request is then a cache hit instead of a network round trip.
+    // Skipped on Save-Data. Two at a time, nearest the playhead first, and it
+    // yields to real frame requests while any are in flight.
+    const saveData = !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    const warmed = new Set<number>();
+    let warmActive = 0;
+    const warmNext = () => {
+      if (destroyed || saveData) return;
+      while (warmActive < 2) {
+        if (inFlight > 0 || pending.size > 0) { setTimeout(warmNext, 400); return; }
+        const head = Math.max(0, playheadRef.current);
+        let best = -1, bestD = Infinity;
+        for (let f = 0; f < FRAME_COUNT; f += frameStep) {
+          if (warmed.has(f) || bitmapsRef.current[f]) continue;
+          const d = Math.abs(f - head);
+          if (d < bestD) { bestD = d; best = f; }
+        }
+        if (best < 0) return;
+        warmed.add(best);
+        warmActive++;
+        const pad = String(best + 1).padStart(4, "0");
+        fetch(`/sequences/${framesPath(SEQUENCE_PATH)}/frame_${pad}.webp`, { priority: "low" as const })
+          .then(r => r.arrayBuffer())
+          .catch(() => {})
+          .finally(() => { warmActive--; warmNext(); });
+      }
+    };
+    const warmTimer = setTimeout(warmNext, 2500);
 
     // WebP is the scroll decoder path. AVIF saves transfer bytes but its
     // decode cost regressed this interactive workload in measured tests.
@@ -990,7 +1023,7 @@ export default function CanvasLayer({ onReady, onProgress, lenisRef }: CanvasLay
       destroyed = true;
       genRef.current++;            // invalidate all in-flight fetches from this run
       cancelAnimationFrame(rafRef.current);
-      clearTimeout(fallback);
+      clearTimeout(fallback); clearTimeout(warmTimer);
       ro?.disconnect();
       boxRo?.disconnect();
       abortControllersRef.current.forEach(c => c.abort());
