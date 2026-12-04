@@ -945,6 +945,9 @@ function MaterialContent() {
    Each descriptor carries the industry the line above names for it, in
    the same order. None is a performance claim.
    ────────────────────────────────────────────────────────────────── */
+// One-line switch: on touch screens the film itself carries the four product
+// panels, so the page list is made invisible there (it keeps its height so the panels land in the gap). Set to "" to show it again.
+const HIDE_LIST_ON_TOUCH = "[@media(pointer:coarse)]:invisible";
 const PRODUCTS = [
   { name: "Graphacrete", what: "Concrete admixture" },
   { name: "Graffisol", what: "Solar coating" },
@@ -994,7 +997,7 @@ function IndustrialContent() {
             the line height is set by the text in it: left at the inherited
             16px, four rows stood 28px apart. */}
         <ul
-          className="mt-4 stage-ls:mt-2 max-w-[26rem] ml-auto"
+          className={`mt-4 stage-ls:mt-2 max-w-[26rem] ml-auto ${HIDE_LIST_ON_TOUCH}`}
           style={{ textShadow: "0 1px 8px oklch(0.02 0.006 260 / 0.85)" }}
         >
           {PRODUCTS.map((p) => (
