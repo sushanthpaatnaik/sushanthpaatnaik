@@ -299,7 +299,7 @@ export default function CanvasLayer({ onReady, onProgress, lenisRef }: CanvasLay
     const q = (a: number[], p: number) => { if (!a.length) return 0; const c = [...a].sort((x, y) => x - y); return c[Math.min(c.length - 1, Math.floor(c.length * p))]; };
     if (perfOn) {
       pEl = document.createElement("div");
-      pEl.style.cssText = "position:fixed;left:4px;bottom:60px;z-index:99999;background:rgba(0,0,0,.78);color:#9f9;font:10px/1.3 monospace;padding:4px 6px;pointer-events:none;white-space:pre";
+      pEl.style.cssText = "position:fixed;left:4px;top:64px;z-index:99999;background:rgba(0,0,0,.78);color:#9f9;font:10px/1.3 monospace;padding:4px 6px;pointer-events:none;white-space:pre";
       document.body.appendChild(pEl);
       pTimer = window.setInterval(() => {
         if (!pEl) return;
