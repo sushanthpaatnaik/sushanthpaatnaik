@@ -288,7 +288,36 @@ export default function CanvasLayer({ onReady, onProgress, lenisRef }: CanvasLay
       : compactDesktop ? `${path}/hd` : path;
     const SOURCE_W = squareTouch ? 1280 : isTouch ? (isPortrait ? 608 : 854) : compactDesktop ? 1280 : 1920;
     const SOURCE_H = squareTouch ? 720 : isTouch ? (isPortrait ? 1080 : 480) : compactDesktop ? 720 : 1080;
-    const makeBitmap = (blob: Blob): Promise<ImageBitmap> => createImageBitmap(blob);
+    // ?perf=1 shows a small on-screen readout (frame pacing, decode time, how
+    // far the drawn frame trails the scroll position) so a real device can be
+    // measured by screenshot. Off unless asked for.
+    const perfOn = typeof location !== "undefined" && /[?&]perf=1/.test(location.search);
+    const pDt: number[] = [], pDec: number[] = [], pStale: number[] = [];
+    let pLast = 0;
+    let pEl: HTMLDivElement | null = null;
+    let pTimer = 0;
+    const q = (a: number[], p: number) => { if (!a.length) return 0; const c = [...a].sort((x, y) => x - y); return c[Math.min(c.length - 1, Math.floor(c.length * p))]; };
+    if (perfOn) {
+      pEl = document.createElement("div");
+      pEl.style.cssText = "position:fixed;left:4px;bottom:60px;z-index:99999;background:rgba(0,0,0,.78);color:#9f9;font:10px/1.3 monospace;padding:4px 6px;pointer-events:none;white-space:pre";
+      document.body.appendChild(pEl);
+      pTimer = window.setInterval(() => {
+        if (!pEl) return;
+        const over = pDt.filter(d => d > 24).length;
+        const stale = pStale.filter(d => d > 2).length;
+        pEl.textContent =
+          `tier ${framesPath(SEQUENCE_PATH)} dpr ${window.devicePixelRatio} cv ${canvas.width}x${canvas.height}\n` +
+          `frame ms p50 ${q(pDt, .5).toFixed(1)} p95 ${q(pDt, .95).toFixed(1)} max ${q(pDt, 1).toFixed(0)}  >24ms ${over}/${pDt.length}\n` +
+          `decode ms p50 ${q(pDec, .5).toFixed(0)} p95 ${q(pDec, .95).toFixed(0)} n ${pDec.length}\n` +
+          `stale>2 frames ${stale}/${pStale.length}  p95 ${q(pStale, .95)}  inflight ${inFlightPerf()}`;
+        pDt.length = 0; pStale.length = 0;
+      }, 2000);
+    }
+    const makeBitmap = (blob: Blob): Promise<ImageBitmap> => {
+      if (!perfOn) return createImageBitmap(blob);
+      const t0 = performance.now();
+      return createImageBitmap(blob).then(b => { pDec.push(performance.now() - t0); if (pDec.length > 400) pDec.shift(); return b; });
+    };
     // Touch fetches every 2nd frame (canonical even parity), the density the
     // film shipped at on 2026-11-17 through 23, when it was measured on real
     // hardware and accepted. The draw loop's FALLBACK search substitutes the
@@ -626,6 +655,7 @@ export default function CanvasLayer({ onReady, onProgress, lenisRef }: CanvasLay
     const scrollDirRef = { current: 1 };
     const pending = new Set<number>();
     let inFlight = 0;
+    const inFlightPerf = () => inFlight;
 
     const enqueue = (fi: number) => {
       if (fi < 0 || fi >= FRAME_COUNT) return;
@@ -816,6 +846,13 @@ export default function CanvasLayer({ onReady, onProgress, lenisRef }: CanvasLay
     // ── RAF render loop ──────────────────────────────────────────────────────
     const tick = () => {
       if (!destroyed) rafRef.current = requestAnimationFrame(tick);
+      if (perfOn) {
+        const now = performance.now();
+        if (pLast) pDt.push(now - pLast);
+        pLast = now;
+        const tg = Number(canvas.dataset.target), dr = Number(canvas.dataset.frame);
+        if (!Number.isNaN(tg) && !Number.isNaN(dr)) pStale.push(Math.abs(tg - dr));
+      }
 
       // Read lenis.scroll — the *animated* position, the one Lenis has written
       // to the document and the one the visitor is actually looking at.
@@ -1042,6 +1079,8 @@ export default function CanvasLayer({ onReady, onProgress, lenisRef }: CanvasLay
       genRef.current++;            // invalidate all in-flight fetches from this run
       cancelAnimationFrame(rafRef.current);
       clearTimeout(fallback); clearTimeout(warmTimer);
+      if (pTimer) window.clearInterval(pTimer);
+      if (pEl) pEl.remove();
       ro?.disconnect();
       boxRo?.disconnect();
       abortControllersRef.current.forEach(c => c.abort());
