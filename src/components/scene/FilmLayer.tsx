@@ -41,9 +41,10 @@ export default function FilmLayer({ onReady, onProgress }: Props) {
     const mem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8;
     const weak = touch || (navigator.hardwareConcurrency || 8) <= 4 || mem <= 4;
     // Source set and stored size per tier. Memory stays near 300 to 900 MB.
-    let dir = "hd";
-    let outW = 1280;
-    let step = 2;
+    // Sharpness first: the 1920 set is used wherever memory allows.
+    let dir = "root";
+    let outW = 1920;
+    let step = 3;
     if (touch && portrait) {
       dir = "p";
       outW = 500;
@@ -53,19 +54,18 @@ export default function FilmLayer({ onReady, onProgress }: Props) {
       outW = 854;
       step = 3;
     } else if (touch) {
-      dir = "hd";
-      outW = 960;
+      outW = 1440; // foldable unfolded or tablet
       step = 3;
-    } else if (weak) {
+    } else if (mem < 8 || (navigator.hardwareConcurrency || 8) <= 4) {
       dir = "hd";
-      outW = 1024;
+      outW = 1280;
       step = 3;
     }
     const stored: number[] = [];
     for (let i = 0; i < FRAME_COUNT; i += step) stored.push(i);
     if (stored[stored.length - 1] !== LAST) stored.push(LAST);
     const bmp = new Map<number, ImageBitmap>();
-    const srcW = dir === "p" ? 500 : dir === "m" ? 854 : 1920;
+    const srcW = dir === "p" ? 500 : dir === "m" ? 854 : dir === "hd" ? 1280 : 1920;
     const srcH = dir === "p" ? 1080 : dir === "m" ? 480 : 1080;
     const outH = Math.round((outW * srcH) / srcW);
     canvas.width = outW;
@@ -155,10 +155,10 @@ export default function FilmLayer({ onReady, onProgress }: Props) {
         }
         const fi = pending.splice(bi, 1)[0];
         inflight++;
-        fetch(`/sequences/inventor-story-481/${dir === "hd" ? "hd/" : dir + "/"}frame_${pad(fi)}.webp`, { signal: ac.signal })
+        fetch(dir === "root" ? `/sequences/film-sharp-v1/frame_${pad(fi)}.webp` : `/sequences/inventor-story-481/${dir}/frame_${pad(fi)}.webp`, { signal: ac.signal })
           .then((r) => r.blob())
           .then((b) =>
-            createImageBitmap(b, { resizeWidth: outW, resizeHeight: outH, resizeQuality: "medium" }),
+            createImageBitmap(b, { resizeWidth: outW, resizeHeight: outH, resizeQuality: "high" }),
           )
           .then((im) => {
             if (destroyed) {
@@ -209,10 +209,6 @@ export default function FilmLayer({ onReady, onProgress }: Props) {
       ) : (
         <canvas ref={ref} className="absolute inset-0 select-none pointer-events-none" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
       )}
-      <div
-        className="absolute inset-0"
-        style={{ background: "radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(0,0,0,0.38) 100%)" }}
-      />
     </div>
   );
 }
