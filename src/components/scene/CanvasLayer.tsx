@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { getScrollLimit } from "@/lib/scroll-limit";
 import { useReducedMotionSafe } from "./useReducedMotionSafe";
 import type Lenis from "lenis";
@@ -6,6 +6,7 @@ import type Lenis from "lenis";
 // frame 14 — the workbench the page opens on — so both paths start on the
 // same picture.
 import filmStill from "@/assets/film-still-origin.webp";
+import VideoFilm from "./VideoFilm";
 import { N_CHAPTERS, getChapterFromProgress, gradeOpacityAt } from "./chapterBands";
 
 // ─── Single continuous sequence ─────────────────────────────────────────────
@@ -39,7 +40,7 @@ import { N_CHAPTERS, getChapterFromProgress, gradeOpacityAt } from "./chapterBan
 // order, which put the hall behind the materials copy and the lattice under
 // the closing chapter. A non-uniform map could not have fixed that — it trades
 // a visible stutter for nothing — so the fix went into the frames instead.
-const SEQUENCE_PATH = "inventor-story-cut8";
+const SEQUENCE_PATH = "inventor-story-cut13";
 // 481 frames: frames 0-226 of the 1080p 24fps master, with each scene slowed
 // by its own whole number so that it lasts as long as its chapter.
 //
@@ -195,7 +196,7 @@ interface CanvasLayerProps {
  * Draw: object-fit:cover with DPR-correct canvas buffer.
  * Reduced-motion: static poster, no canvas.
  */
-export default function CanvasLayer({ onReady, onProgress, lenisRef }: CanvasLayerProps) {
+function CanvasFilm({ onReady, onProgress, lenisRef }: CanvasLayerProps) {
   const canvasRef    = useRef<HTMLCanvasElement>(null);
   // Grade state the canvas was last painted with, so the tick can skip a
   // redraw when neither the film nor the tint has moved.
@@ -1190,6 +1191,34 @@ export default function CanvasLayer({ onReady, onProgress, lenisRef }: CanvasLay
             "linear-gradient(to top, oklch(0.03 0.006 260 / 0.26), transparent)",
         }}
       />
+    </div>
+  );
+}
+
+
+/**
+ * Touch devices play per-chapter MP4 clips (see VideoFilm); everything else
+ * keeps the scroll-scrubbed canvas. Decided after mount so SSR markup matches.
+ * ?film=canvas forces the canvas on touch, for comparison.
+ */
+export default function CanvasLayer(props: CanvasLayerProps) {
+  const [mode, setMode] = useState<null | "canvas" | "p" | "h">(null);
+  useEffect(() => {
+    const touch = window.matchMedia("(pointer: coarse)").matches;
+    if (!touch) { setMode("canvas"); return; }
+    setMode(window.innerHeight >= window.innerWidth * 1.05 ? "p" : "h");
+  }, []);
+  if (mode === null) return null;
+  if (mode === "canvas") return <CanvasFilm {...props} />;
+  return (
+    <div
+      aria-hidden
+      className="fixed inset-0 z-[1] overflow-clip pointer-events-none cinematic-stage-overlay"
+      style={{ backgroundColor: "oklch(0.03 0.006 260)", contain: "layout paint style", touchAction: "pan-y" }}
+    >
+      <VideoFilm tag={mode} onReady={props.onReady} onProgress={props.onProgress} />
+      <div className="absolute inset-0 pointer-events-none"
+        style={{ background: "linear-gradient(180deg, oklch(0.03 0.006 260 / 0.20) 0%, oklch(0.03 0.006 260 / 0.03) 48%, oklch(0.03 0.006 260 / 0.24) 100%)" }} />
     </div>
   );
 }
