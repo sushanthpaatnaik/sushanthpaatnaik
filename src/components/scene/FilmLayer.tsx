@@ -155,7 +155,7 @@ export default function FilmLayer({ onReady, onProgress }: Props) {
         }
         const fi = pending.splice(bi, 1)[0];
         inflight++;
-        fetch(dir === "root" ? `/sequences/film-hd-v2/frame_${pad(fi)}.webp` : `/sequences/inventor-story-481/${dir}/frame_${pad(fi)}.webp`, { signal: ac.signal })
+        fetch(dir === "root" ? `/sequences/film-esr-v1/frame_${pad(fi)}.webp` : `/sequences/film-esr-v1/${dir}/frame_${pad(fi)}.webp`, { signal: ac.signal })
           .then((r) => r.blob())
           .then((b) =>
             createImageBitmap(b, { resizeWidth: outW, resizeHeight: outH, resizeQuality: "high" }),
