@@ -1,3 +1,4 @@
+import { useSharedScroll } from "@/lib/shared-scroll";
 import { useEffect, useRef } from "react";
 import { useReducedMotion, useScroll } from "framer-motion";
 import sceneSpark from "@/assets/story-01-spark.webp";
@@ -24,7 +25,7 @@ export default function CinematicLayer({ onReady }: CinematicLayerProps) {
   const rafRef     = useRef(0);
   const readyRef   = useRef(false);
   const notifiedRef = useRef(false);
-  const { scrollYProgress } = useScroll();
+  const { scrollYProgress } = useSharedScroll();
 
   // For reduced-motion users there is no video — signal ready immediately.
   useEffect(() => {

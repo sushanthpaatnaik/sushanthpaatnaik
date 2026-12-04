@@ -1,3 +1,4 @@
+import { useSharedScroll } from "@/lib/shared-scroll";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import {
@@ -1467,7 +1468,7 @@ const ARM_PLATES_AT = 1;
 export default function ScrollSections() {
   const reduce = useReducedMotionSafe();
   const mobile = useIsMobileStage();
-  const { scrollYProgress } = useScroll();
+  const { scrollYProgress } = useSharedScroll();
 
   // On touch / mobile devices, clearing willChange avoids reserving 2–4 MB of
   // GPU memory per layer. The CSS @media reset at styles.css:625 can't override

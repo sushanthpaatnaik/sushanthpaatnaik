@@ -1,3 +1,4 @@
+import { useSharedScroll } from "@/lib/shared-scroll";
 import { motion, useScroll, useTransform, useReducedMotion, type MotionValue } from "framer-motion";
 import { N_CHAPTERS, CHAPTER_BANDS } from "./chapterBands";
 
@@ -471,7 +472,7 @@ function ContinuityFloor() {
 }
 
 export default function ChapterAtmosphere() {
-  const { scrollYProgress } = useScroll();
+  const { scrollYProgress } = useSharedScroll();
   return (
     <div
       aria-hidden

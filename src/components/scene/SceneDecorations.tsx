@@ -1,3 +1,4 @@
+import { useSharedScroll } from "@/lib/shared-scroll";
 import { useScroll } from "framer-motion";
 import { useChapterPhase, HOME_CHAPTER_IDS } from "./useChapterPhase";
 import ParticleField from "./ParticleField";
@@ -13,7 +14,7 @@ import ParticleField from "./ParticleField";
 // still in the tree: AtmosphereLayer imports it, and AtmosphereLayer itself is
 // not mounted by any route.)
 export default function SceneDecorations() {
-  const { scrollYProgress } = useScroll();
+  const { scrollYProgress } = useSharedScroll();
   const phase = useChapterPhase(HOME_CHAPTER_IDS);
 
   return (

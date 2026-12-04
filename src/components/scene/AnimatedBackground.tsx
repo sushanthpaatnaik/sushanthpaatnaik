@@ -1,3 +1,4 @@
+import { useSharedScroll } from "@/lib/shared-scroll";
 import { useEffect, useRef, type ReactNode } from "react";
 import {
   motion,
@@ -273,7 +274,7 @@ export default function AnimatedBackground({
   const stages = scenes.length;
   const stops = Array.from({ length: stages }, (_, i) => i / (stages - 1));
 
-  const { scrollYProgress } = useScroll();
+  const { scrollYProgress } = useSharedScroll();
   const progress = useSpring(scrollYProgress, {
     stiffness: 14,
     damping: 58,

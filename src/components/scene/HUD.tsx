@@ -1,3 +1,4 @@
+import { useSharedScroll } from "@/lib/shared-scroll";
 import React, { useRef, useState } from "react";
 import { motion, useMotionValueEvent, useScroll } from "framer-motion";
 import type Lenis from "lenis";
@@ -23,7 +24,7 @@ export default function HUD({
 }) {
   const [idx, setIdx] = useState(0);
   const lastIdx = useRef(0);
-  const { scrollYProgress } = useScroll();
+  const { scrollYProgress } = useSharedScroll();
 
   useMotionValueEvent(scrollYProgress, "change", (sp) => {
     const next = getChapterFromProgress(sp);
