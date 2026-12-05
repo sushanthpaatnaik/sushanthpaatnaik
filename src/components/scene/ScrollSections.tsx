@@ -700,7 +700,7 @@ function PresidentialContent({
             style={{ opacity: foot.opacity, y: foot.y, willChange: wc }}
           >
             <p className="text-[12.5px] lg:text-[13px] leading-snug text-foreground/85 [@media(max-height:560px)]:hidden">
-              The awards are in the film above · 2008–2013
+              TEDx · Startup Summit 2022 · Presidential Recognition · National Space Society
             </p>{" "}
             <Link to="/recognitions" className={CHAPTER_LINK}>
               View Presidential Archive →
