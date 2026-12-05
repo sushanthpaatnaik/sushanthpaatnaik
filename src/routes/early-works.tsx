@@ -7,12 +7,21 @@ import CursorAura from "@/components/scene/CursorAura";
 import SignatureMotif from "@/components/scene/SignatureMotif";
 import backdropLight from "@/assets/scene-engage-light.svg";
 import backdrop from "@/assets/scene-early-workshop.webp";
-import enablerImg from "@/assets/early/enabler.webp";
-import powergenImg from "@/assets/early/powergen.webp";
 import rectofitImg from "@/assets/early/rectofit.webp";
 import shewatchImg from "@/assets/early/shewatch.webp";
 import solkaImg from "@/assets/early/solka.webp";
-import supersenseImg from "@/assets/early/supersense.webp";
+// Realistic innovation stills from the scroll film's dark set (16:9, plus
+// 9:16 phone crops), shared with the film so the page and the film read as
+// one world. Light-theme versions follow from the video agent; these are
+// dark-set frames, which is why they sit inside the dark image islands.
+import enablerFilm from "@/assets/early/enabler-film.webp";
+import enablerFilmV from "@/assets/early/enabler-film-v.webp";
+import powergenFilm from "@/assets/early/powergen-film.webp";
+import powergenFilmV from "@/assets/early/powergen-film-v.webp";
+import supersenseFilm from "@/assets/early/supersense-film.webp";
+import supersenseFilmV from "@/assets/early/supersense-film-v.webp";
+import grapheneVial from "@/assets/early/graphene-vial.webp";
+import grapheneVialV from "@/assets/early/graphene-vial-v.webp";
 import { breadcrumbSchema, ldJsonScript, webPageSchema } from "@/lib/seo";
 
 const description =
@@ -60,6 +69,8 @@ interface Innovation {
   solution: string;
   impact: string;
   image: string;
+  /** Optional 9:16 phone crop, served via <picture> below the sm breakpoint. */
+  imageMobile?: string;
   videoUrl?: string;
   badges: string[];
   /** Historical filing reference — not a status badge, since it may not reflect an active/granted patent. */
@@ -98,7 +109,8 @@ const innovations: Innovation[] = [
       "A wheelchair controlled entirely through breath patterns, a sip-and-puff interface built with hardware a teenager could design, iterate, and test. No imported components. No institutional lab.",
     impact:
       "Won the National Innovation Award. Recognized by the President of India. The invention that opened every door that followed.",
-    image: enablerImg,
+    image: enablerFilm,
+    imageMobile: enablerFilmV,
     videoUrl: "https://youtu.be/n-JiX6vmwOI",
     badges: ["Presidential Award", "National Innovation Award"],
     patentNote: "International Patent Application · WO2011138794A1 · Filed 2011",
@@ -116,7 +128,8 @@ const innovations: Innovation[] = [
       "A system enabling computers to be operated entirely through hand gestures, built before gesture control reached consumer devices.",
     impact:
       "Recognized by the President at the Intel IRIS National Science Fair. Explored a way of interacting with computers that mainstream technology would adopt nearly a decade later.",
-    image: supersenseImg,
+    image: supersenseFilm,
+    imageMobile: supersenseFilmV,
     videoUrl: "https://youtu.be/YuNwD71F3tA",
     badges: ["Presidential Award", "Intel IRIS"],
     layout: "split-left",
@@ -133,7 +146,8 @@ const innovations: Innovation[] = [
       "A high-efficiency, low-cost portable power generation kit designed for rural deployment. No grid dependency, no infrastructure prerequisite, built for the real conditions of India's hinterland.",
     impact:
       "Recognized by the President. Shortlisted by the National Innovation Foundation. Addressed one of India's most pressing humanitarian engineering challenges of the era.",
-    image: powergenImg,
+    image: powergenFilm,
+    imageMobile: powergenFilmV,
     videoUrl: "https://vimeo.com/57665099",
     badges: ["Presidential Award", "National Innovation Foundation"],
     layout: "split-right",
@@ -310,7 +324,7 @@ function RecognitionBadge({ label }: { label: string }) {
 
 // ── Parallax Image ────────────────────────────────────────────────────────────
 
-function ParallaxImage({ src, alt, className }: { src: string; alt: string; className?: string }) {
+function ParallaxImage({ src, srcMobile, alt, className }: { src: string; srcMobile?: string; alt: string; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
@@ -318,14 +332,17 @@ function ParallaxImage({ src, alt, className }: { src: string; alt: string; clas
 
   return (
     <div ref={ref} className={`overflow-hidden ${className ?? ""}`}>
-      <motion.img
-        src={src}
-        alt={alt}
-        style={{ y }}
-        className="h-[112%] w-full object-cover archive-grade"
-        loading="lazy"
-        decoding="async"
-      />
+      <picture>
+        {srcMobile ? <source media="(max-width: 640px)" srcSet={srcMobile} /> : null}
+        <motion.img
+          src={src}
+          alt={alt}
+          style={{ y }}
+          className="h-[112%] w-full object-cover archive-grade"
+          loading="lazy"
+          decoding="async"
+        />
+      </picture>
     </div>
   );
 }
@@ -406,6 +423,7 @@ function ChapterSplit({
       <div className={`archive-lift relative group ${reversed ? "lg:order-first" : ""}`}>
         <ParallaxImage
           src={inv.image}
+          srcMobile={inv.imageMobile}
           alt={inv.name}
           className="h-[340px] sm:h-[440px] lg:h-full min-h-[400px] lg:min-h-[560px] rounded-sm"
         />
@@ -450,6 +468,7 @@ function ChapterFeature({
       <div className="archive-lift relative group overflow-hidden rounded-sm">
         <ParallaxImage
           src={inv.image}
+          srcMobile={inv.imageMobile}
           alt={inv.name}
           className="h-[60vw] max-h-[600px] min-h-[320px] sm:min-h-[420px]"
         />
@@ -698,23 +717,47 @@ function EndingSection() {
       transition={{ duration: 1.3, ease: EASE }}
       className="border-t border-foreground/[0.07] pt-16 md:pt-24 pb-24 md:pb-32"
     >
-      {/* Eyebrow */}
-      <p className="font-mono text-[10px] uppercase tracking-[0.5em] text-foreground/35 mb-8">
-        2008–2013 · The Foundation
-      </p>
+      <div className="grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-10 lg:gap-16 items-center">
+        <div>
+          {/* Eyebrow */}
+          <p className="font-mono text-[10px] uppercase tracking-[0.5em] text-foreground/35 mb-8">
+            2008–2013 · The Foundation
+          </p>
 
-      {/* Statement */}
-      <blockquote className="font-display text-[clamp(1.5rem,4.5vw,3.2rem)] leading-[1.08] tracking-[-0.025em] text-foreground/88 max-w-3xl mb-10">
-        These six inventions became the foundation for today's work in graphene, advanced materials,
-        energy systems, and industrial deep tech.
-      </blockquote>
+          {/* Statement */}
+          <blockquote className="font-display text-[clamp(1.5rem,4.5vw,3.2rem)] leading-[1.08] tracking-[-0.025em] text-foreground/88 max-w-3xl mb-10">
+            These six inventions became the foundation for today's work in graphene, advanced materials,
+            energy systems, and industrial deep tech.
+          </blockquote>
 
-      <p className="max-w-2xl text-[15px] md:text-base leading-relaxed text-foreground/60 mb-14">
-        Six problems. Six hardware solutions. Six Presidential Awards across six years.
-        Recognition from NASA, MIT and TED followed, not for a single invention, but for the
-        consistent belief that real engineering could solve real human problems. That belief became
-        the only constant across every venture that followed.
-      </p>
+          <p className="max-w-2xl text-[15px] md:text-base leading-relaxed text-foreground/60 mb-14">
+            Six problems. Six hardware solutions. Six Presidential Awards across six years.
+            Recognition from NASA, MIT and TED followed, not for a single invention, but for the
+            consistent belief that real engineering could solve real human problems. That belief became
+            the only constant across every venture that followed.
+          </p>
+        </div>
+
+        {/* The era the six inventions led to — the graphene vial still from
+            the scroll film's dark set, inside the same dark island treatment
+            as the chapter plates. */}
+        <div className="archive-lift relative group overflow-hidden rounded-sm">
+          <ParallaxImage
+            src={grapheneVial}
+            srcMobile={grapheneVialV}
+            alt="Graphene flakes held in suspension"
+            className="h-[46vw] max-h-[440px] min-h-[280px]"
+          />
+          <div
+            aria-hidden
+            className="absolute inset-0 pointer-events-none"
+            style={{ background: "var(--archive-foot)" }}
+          />
+          <span className="absolute bottom-4 right-4 font-mono text-[10px] tracking-[0.32em] text-accent/80 bg-[var(--surface-veil-strong)] ring-1 ring-foreground/10 backdrop-blur-sm px-2 py-1 rounded-[2px]">
+            TODAY
+          </span>
+        </div>
+      </div>
 
       {/* CTAs */}
       <div className="flex flex-wrap gap-4 items-center">
