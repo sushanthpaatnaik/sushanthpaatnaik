@@ -986,7 +986,7 @@ function IndustrialContent() {
             When the rows first went in, the chapter ran 28px into the header
             and 36px off the foot at 568x320. */}
         <p
-          className="text-[15px] md:text-base text-foreground/85 leading-relaxed max-w-[26rem] stage-ls:max-w-none ml-auto [@media(orientation:landscape)_and_(max-height:340px)]:hidden"
+          className="text-[15px] md:text-base text-foreground/85 leading-relaxed max-w-[26rem] stage-ls:max-w-none ml-auto [@media(orientation:landscape)_and_(max-height:340px)]:hidden max-md:invisible"
           style={{ textShadow: "0 1px 10px oklch(0.02 0.006 260 / 0.8)" }}
         >
           Concrete. Solar. Batteries. Thermal management. Advanced composites.

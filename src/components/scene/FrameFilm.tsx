@@ -9,7 +9,7 @@ import { useSharedScroll } from "@/lib/shared-scroll";
  * sliding window and dropped behind it, so memory stays low. Plain Image
  * elements, 2D canvas, no OffscreenCanvas, no blobs, no ImageBitmap.
  */
-const BASE = "/sequences/inventor-story-cut13q";
+const BASE = "/sequences/inventor-story-cut13r";
 const N = 481;
 const GATE = 90;            // frames the loader waits for (~1.8 MB)
 const GATE_CAP_MS = 6000;
