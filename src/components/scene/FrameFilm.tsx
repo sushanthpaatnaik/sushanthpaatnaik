@@ -81,7 +81,7 @@ export default function FrameFilm({ onReady, onProgress, onFail }: Props) {
     const pump = () => {
       if (dead) return;
       // gate frames first, then window around the playhead
-      for (let i = 0; i < GATE && inflight < CONC; i++) load(i);
+      if (!gateDone) for (let i = 0; i < GATE && inflight < CONC; i++) load(i);
       const lo = Math.max(0, play - BEHIND), hi = Math.min(N - 1, play + AHEAD);
       // nearest-first so the frame under the playhead wins
       for (let d = 0; d <= AHEAD && inflight < CONC; d++) {
@@ -89,7 +89,7 @@ export default function FrameFilm({ onReady, onProgress, onFail }: Props) {
         if (inflight < CONC && d <= BEHIND && play - d >= lo) load(play - d);
       }
       // drop frames outside the window (never the gate set until the page is open)
-      for (let i = 0; i < N; i++) if (ok[i] && (i < lo || i > hi) && (gateDone || i >= GATE)) { ok[i] = false; imgs[i] = undefined; }
+      for (let i = 0; i < N; i++) if (ok[i] && (i < lo || i > hi) && gateDone) { ok[i] = false; imgs[i] = undefined; }
     };
 
     const tick = () => {
