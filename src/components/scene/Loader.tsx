@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useSmoothProgress } from "../../lib/smooth-progress";
 
 export const LOADER_SESSION_KEY = "sp_preloader_seen";
 
@@ -22,6 +23,7 @@ export default function Loader({
   progress: number;
   onDone?: () => void;
 }) {
+  const shown = useSmoothProgress(progress);
   const [entering,  setEntering]  = useState(false);
   const [exiting,   setExiting]   = useState(false);
   // done is initialised to true on the CLIENT for repeat visits so the
@@ -96,7 +98,7 @@ export default function Loader({
 
   // Exit once progress reaches 100 % and the minimum display time has passed.
   useEffect(() => {
-    if (progress < 100 || done || exiting || exitedRef.current) return;
+    if (shown < 100 || done || exiting || exitedRef.current) return;
 
     const elapsed   = Date.now() - startRef.current;
     const remaining = Math.max(0, MIN_SHOW_MS - elapsed);
@@ -116,11 +118,11 @@ export default function Loader({
     }, remaining);
 
     return () => clearTimeout(t);
-  }, [progress, done, exiting, onDone]);
+  }, [shown >= 100, done, exiting, onDone]);
 
   if (done) return null;
 
-  const pct = Math.min(100, Math.max(0, Math.round(progress)));
+  const pct = Math.min(100, Math.max(0, Math.floor(shown)));
 
   return (
     <div

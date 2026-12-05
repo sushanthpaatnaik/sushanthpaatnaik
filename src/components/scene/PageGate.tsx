@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useSmoothProgress } from "../../lib/smooth-progress";
 
 const CAP_MS = 3000; // hard cap: never hold an inner page longer than this
 const FADE_MS = 250;
@@ -11,6 +12,7 @@ const MIN_MS = 150;
  */
 export default function PageGate() {
   const [pct, setPct] = useState(0);
+  const shown = useSmoothProgress(pct);
   const [phase, setPhase] = useState<"on" | "fade" | "off">("on");
 
   useEffect(() => {
@@ -68,7 +70,7 @@ export default function PageGate() {
       <style>{`.sp-pagegate{position:fixed;inset:0;z-index:9999;pointer-events:all;background:#f6f4ef}
 html[data-theme="dark"] .sp-pagegate{background:#070708}
 .sp-pagegate i{position:absolute;left:0;top:0;height:2px;background:#8a7a55;transition:width .15s linear}`}</style>
-      <i style={{ width: `${pct}%` }} />
+      <i style={{ width: `${shown}%` }} />
     </div>
   );
 }
