@@ -822,8 +822,14 @@ function GlobalContent() {
           shield. */}
       <ContentShield align="center" strength={0.8} className="md:hidden" />
 
-      <div className="relative z-10 mx-auto grid w-full max-w-6xl md:grid-cols-12">
-        <div className="film-copy relative md:col-span-6 md:col-start-7 lg:col-span-5 lg:col-start-8">
+      <div className="relative z-10 mx-auto grid w-full max-w-6xl max-md:portrait:h-full md:grid-cols-12">
+        {/* Portrait phones split the chapter: heading pinned under the
+            header, honours pinned above the bottom bar. The speaker's face
+            occupies the middle of the frame for the whole visible range, and
+            the single centred block always ran through it; the split keeps
+            the face zone empty at any phone height. Landscape and md+ keep
+            the centred / right-column layout. */}
+        <div className="film-copy relative max-md:portrait:flex max-md:portrait:h-full max-md:portrait:flex-col max-md:portrait:justify-between max-md:portrait:pb-24 max-md:portrait:pt-[72px] max-md:portrait:stage-ps:pb-20 max-md:portrait:stage-ps:pt-14 md:col-span-6 md:col-start-7 lg:col-span-5 lg:col-start-8">
           {/* Soft dark scrim behind the text. The stage sequence behind this
               chapter carries a bright smoke pass, and the edge shield alone
               left the heading and the honour rows washed out over it — most
@@ -839,14 +845,17 @@ function GlobalContent() {
                 "radial-gradient(ellipse 88% 82% at 46% 44%, rgba(0,0,0,0.58) 0%, rgba(0,0,0,0.42) 38%, rgba(0,0,0,0.20) 62%, transparent 80%)",
             }}
           />
-          <Eyebrow n="04" className="mb-4 md:mb-6 stage-ls:mb-3 [@media(orientation:landscape)_and_(max-height:340px)]:hidden">
+          <div>
+          <Eyebrow n="04" className="mb-4 md:mb-6 stage-ps:hidden stage-ls:mb-3 [@media(orientation:landscape)_and_(max-height:340px)]:hidden">
             Global Recognition
           </Eyebrow>
           <h2 className="font-display text-[clamp(1.75rem,min(4.4vw,8vh),3.5rem)] leading-[1.06] tracking-[-0.03em] font-medium text-gradient">
             <span className="block">From India to</span>{" "}
             <span className="block">the global stage.</span>
           </h2>
+          </div>
 
+          <div>
           <ul className="mt-7 md:mt-9 stage-ps:mt-4 stage-ls:mt-2 max-w-[27rem]">
             {HONOURS.map((h) => (
               /* A baseline flex row, so the year, the name and the note are
@@ -875,6 +884,7 @@ function GlobalContent() {
           <Link to="/recognitions" className={`mt-6 md:mt-8 stage-ps:mt-4 stage-ls:mt-3 ${CHAPTER_LINK}`}>
             Explore Recognitions →
           </Link>
+          </div>
         </div>
       </div>
     </div>
