@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { clearGlobalScrollLock } from "../lib/scroll-lock";
 import { installEngageTracking } from "../lib/analytics";
 import { THEME_BOOT_SCRIPT } from "../lib/theme";
+import PageGate from "../components/scene/PageGate";
 import { ThemeProvider } from "../lib/theme-context";
 
 function NotFoundComponent() {
@@ -299,6 +300,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <Outlet />
+        {pathname !== "/" && <PageGate key={pathname} />}
       </ThemeProvider>
     </QueryClientProvider>
   );
