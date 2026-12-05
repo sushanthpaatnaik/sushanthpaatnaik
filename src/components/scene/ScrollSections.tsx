@@ -1138,6 +1138,16 @@ function FutureContent() {
         transition={{ duration: 13, repeat: Infinity, ease: "easeInOut" }}
       />
 
+      {/* Top scrim: the founder's line sits in the bright sky, so the upper
+          half gets its own darkening. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 h-[62%]"
+        style={{
+          background:
+            "linear-gradient(180deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.42) 45%, transparent 100%)",
+        }}
+      />
       {/* Bottom fade — subtle depth only, no solid fill */}
       <div
         aria-hidden
@@ -1159,7 +1169,7 @@ function FutureContent() {
           The Work Continues
         </p>
         {/* The founder's line */}
-        <p className="mx-auto mb-[clamp(1.5rem,5vh,2.75rem)] max-w-xl font-display italic text-[14px] md:text-[15px] leading-[1.65] text-foreground/75 [@media(max-height:560px)]:hidden">
+        <p className="mx-auto mb-[clamp(1.5rem,5vh,2.75rem)] max-w-xl font-display italic text-[14px] md:text-[15px] leading-[1.65] text-foreground/92 [text-shadow:0_1px_12px_rgba(0,0,0,0.85)] [@media(max-height:560px)]:hidden">
           The future is not imagined. It is engineered quietly.
         </p>
         {/* Name */}
