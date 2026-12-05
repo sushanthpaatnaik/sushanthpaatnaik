@@ -22,9 +22,9 @@ const toFilm = (s: number) => {
 };
 const segOf = (f: number) => { for (let i = 0; i < N; i++) if (f < B[i + 1]) return i; return N - 1; };
 
-interface Props { onReady?: () => void; onProgress?: (pct: number) => void; tag: "p" | "h" }
+interface Props { onReady?: () => void; onProgress?: (pct: number) => void; onFail?: () => void; tag: "p" | "h" }
 
-export default function ScrubFilm({ onReady, onProgress, tag }: Props) {
+export default function ScrubFilm({ onReady, onProgress, onFail, tag }: Props) {
   const { scrollYProgress } = useSharedScroll();
   const vids = useRef<(HTMLVideoElement | null)[]>([]);
   const [srcs, setSrcs] = useState<(string | undefined)[]>(() => new Array(N).fill(undefined));
@@ -72,7 +72,7 @@ export default function ScrubFilm({ onReady, onProgress, tag }: Props) {
     const v = vids.current[0];
     if (!v || !srcs[0]) return;
     if (v.readyState >= 2) ready(); else v.addEventListener("loadeddata", ready, { once: true });
-    const t = window.setTimeout(ready, 2000);
+    const t = window.setTimeout(() => { if (v.readyState < 2) onFail?.(); else ready(); }, 3000);
     return () => window.clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [srcs[0]]);
@@ -80,6 +80,7 @@ export default function ScrubFilm({ onReady, onProgress, tag }: Props) {
   useEffect(() => {
     let raf = 0;
     const cur: number[] = new Array(N).fill(-1);
+    let pending = 0, pendingSeg = -1, stuck = 0; void pendingSeg;
     const stats = ((window as any).__scrub = { seeks: 0, skipped: 0, holds: 0 });
     const tick = () => {
       const f = toFilm(scrollYProgress.get());
@@ -95,7 +96,14 @@ export default function ScrubFilm({ onReady, onProgress, tag }: Props) {
         if (!v.seeking && Math.abs(target - cur[show]) > 0.01) {
           cur[show] = cur[show] < 0 ? target : cur[show] + (target - cur[show]) * 0.5;
           v.currentTime = cur[show]; stats.seeks++;
+          if (!pending) { pending = performance.now(); pendingSeg = show; }
         } else if (v.seeking) stats.skipped++;
+        // Fail-safe: a seek that never completes, or a video that does not
+        // follow the playhead, means this device cannot scrub. Hand over to clips.
+        if (v.seeking && pending && performance.now() - pending > 1500) { onFail?.(); return; }
+        if (!v.seeking) pending = 0;
+        if (!v.seeking && cur[show] >= 0 && Math.abs(v.currentTime - cur[show]) > 0.5 && ++stuck > 90) { onFail?.(); return; }
+        if (Math.abs(v.currentTime - cur[show]) <= 0.5) stuck = 0;
       }
       raf = requestAnimationFrame(tick);
     };

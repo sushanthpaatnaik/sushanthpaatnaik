@@ -1202,8 +1202,19 @@ function CanvasFilm({ onReady, onProgress, lenisRef }: CanvasLayerProps) {
  * keeps the scroll-scrubbed canvas. Decided after mount so SSR markup matches.
  * ?film=canvas forces the canvas on touch, for comparison.
  */
-const VideoOrScrub = (p: React.ComponentProps<typeof VideoFilm>) =>
-  (typeof location !== "undefined" && new URLSearchParams(location.search).get("film") === "clips") ? <VideoFilm {...p} /> : <ScrubFilm {...p} />;
+// iOS WebKit scrubs paused blob video unreliably (decoder only renders seeks
+// after playback starts, low-power mode blocks it), so iPhone/iPad get the
+// autoplay clips outright. Everywhere else the scrub runs with a watchdog that
+// falls back to the clips if a seek ever stalls.
+const isIOS = () =>
+  typeof navigator !== "undefined" &&
+  (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
+const VideoOrScrub = (p: React.ComponentProps<typeof VideoFilm>) => {
+  const [failed, setFailed] = useState(false);
+  const clips = failed || isIOS() ||
+    (typeof location !== "undefined" && new URLSearchParams(location.search).get("film") === "clips");
+  return clips ? <VideoFilm {...p} /> : <ScrubFilm {...p} onFail={() => setFailed(true)} />;
+};
 
 export default function CanvasLayer(props: CanvasLayerProps) {
   const [mode, setMode] = useState<null | "canvas" | "p" | "h">(null);
