@@ -15,7 +15,7 @@ const GATE = 90;            // frames the loader waits for (~1.8 MB)
 const GATE_CAP_MS = 6000;
 const AHEAD = 70;           // keep this many frames ahead of the playhead
 const BEHIND = 16;
-const CONC = 6;
+const CONC = 10;
 
 interface Props { onReady?: () => void; onProgress?: (pct: number) => void; onFail?: () => void }
 
