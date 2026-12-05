@@ -823,7 +823,22 @@ function GlobalContent() {
       <ContentShield align="center" strength={0.8} className="md:hidden" />
 
       <div className="relative z-10 mx-auto grid w-full max-w-6xl md:grid-cols-12">
-        <div className="film-copy md:col-span-6 md:col-start-7 lg:col-span-5 lg:col-start-8">
+        <div className="film-copy relative md:col-span-6 md:col-start-7 lg:col-span-5 lg:col-start-8">
+          {/* Soft dark scrim behind the text. The stage sequence behind this
+              chapter carries a bright smoke pass, and the edge shield alone
+              left the heading and the honour rows washed out over it — most
+              visibly mid-reveal, when the chapter (and so the shield) is at
+              part opacity. This second, local scrim sits directly behind the
+              copy block, so the text keeps a dark field to read against for
+              the whole of the smoke range. Phones keep the centre shield. */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -inset-x-10 -inset-y-8 -z-10 hidden md:block"
+            style={{
+              background:
+                "radial-gradient(ellipse 88% 82% at 46% 44%, rgba(0,0,0,0.58) 0%, rgba(0,0,0,0.42) 38%, rgba(0,0,0,0.20) 62%, transparent 80%)",
+            }}
+          />
           <Eyebrow n="04" className="mb-4 md:mb-6 stage-ls:mb-3 [@media(orientation:landscape)_and_(max-height:340px)]:hidden">
             Global Recognition
           </Eyebrow>
@@ -966,17 +981,27 @@ function IndustrialContent() {
           strongest where there is no text and absent where the lines begin.
           A left shield, phones only, on top of the right one. */}
       <ContentShield align="left" strength={0.7} className="md:hidden" />
-      <div className="film-copy relative z-10 ml-auto md:text-right max-w-2xl">
+      {/* From md up the column splits in two and spreads over the full
+          stage height: heading block top-right, ventures line and links
+          bottom-right. The product panels are baked into the film frames
+          and hold the centre of the stage through this chapter; a single
+          centred block ran the body sentence through the panel and put the
+          heading on its top edge. Two anchored blocks give every line a
+          clean zone the panel never reaches. Below md nothing changes: the
+          blocks stack as one flow and the invisible body line keeps the
+          space the phone frames compose around. */}
+      <div className="film-copy relative z-10 ml-auto md:text-right max-w-2xl md:h-full md:flex md:flex-col md:justify-between md:py-[7vh] stage-ls:py-3">
+        <div>
         {/* Decorative line */}
         {/* At the copy's own edge: flush right where the copy is, which is
             from md up, and flush left below that, the way chapter 5 sets its
             rule. It stayed at the right edge on a phone, over copy that starts
             at the left. */}
-        <div className="h-px w-20 md:w-24 mb-7 stage-ls:mb-3 md:ml-auto bg-gradient-to-r md:bg-gradient-to-l from-primary via-accent to-transparent" />
+        <div className="h-px w-20 md:w-24 mb-7 md:mb-5 stage-ls:mb-3 md:ml-auto bg-gradient-to-r md:bg-gradient-to-l from-primary via-accent to-transparent" />
         <Eyebrow n="06" className="mb-6 stage-ls:mb-3">
           Industrial Impact
         </Eyebrow>
-        <h2 className="font-display text-[clamp(1.75rem,min(4.6vw,9.5vh),3.6rem)] [@media(max-width:340px)]:text-[1.55rem] leading-[1.05] tracking-[-0.025em] font-medium text-gradient mb-7 stage-ls:mb-3">
+        <h2 className="font-display text-[clamp(1.75rem,min(4.6vw,9.5vh),3.6rem)] [@media(max-width:340px)]:text-[1.55rem] leading-[1.05] tracking-[-0.025em] font-medium text-gradient mb-7 md:mb-5 stage-ls:mb-3">
           <span className="block">One material platform.</span>{" "}
           <span className="block">Many industries.</span>
         </h2>
@@ -1013,6 +1038,8 @@ function IndustrialContent() {
             </li>
           ))}
         </ul>
+        </div>
+        <div>
         {/* Ventures — the commercial expression of the platform. */}
         <p
           className="mt-6 stage-ls:mt-2 text-sm md:text-[15px] text-foreground/70 leading-relaxed max-w-[26rem] ml-auto"
@@ -1028,6 +1055,7 @@ function IndustrialContent() {
           <Link to="/ventures" className={CHAPTER_LINK}>
             View Ventures →
           </Link>
+        </div>
         </div>
       </div>
     </div>

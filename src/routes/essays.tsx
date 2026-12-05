@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
+import backdropLight from "@/assets/scene-engage-light.svg";
 import Nav from "@/components/scene/Nav";
 import { AtmosphericWash } from "@/components/scene/cinematic";
 import { breadcrumbSchema, ldJsonScript, webPageSchema } from "@/lib/seo";
@@ -84,6 +85,11 @@ function EssaysIndex() {
   return (
     <div className="relative min-h-screen bg-background text-foreground noise overflow-x-clip">
       <AtmosphericWash />
+      <div
+        aria-hidden
+        className="plate-cream pointer-events-none fixed inset-0 z-0"
+        style={{ backgroundImage: `url(${backdropLight})`, backgroundSize: "cover", backgroundPosition: "center" }}
+      />
 
       <Nav />
 

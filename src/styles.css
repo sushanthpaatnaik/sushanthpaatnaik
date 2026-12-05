@@ -2439,3 +2439,12 @@ body {
 html.is-scrolling *, html.is-scrolling *::before, html.is-scrolling *::after {
   animation-play-state: paused !important;
 }
+
+/* Cream plate for pages that carry their own hero backdrop: light theme only. */
+.plate-cream { display: none; }
+:root[data-theme="light"] .plate-cream { display: block; }
+
+/* Gradient-clipped headings: the background only paints inside the line box,
+   so tight line heights cut descenders (p, g, y). Extend the paint area. */
+.text-gradient { padding-bottom: 0.14em; }
+.text-gradient.block, span.block.text-gradient { margin-bottom: -0.14em; }

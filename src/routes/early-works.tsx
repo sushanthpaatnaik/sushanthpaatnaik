@@ -5,6 +5,7 @@ import Nav from "@/components/scene/Nav";
 import AmbientAtmosphere from "@/components/scene/AmbientAtmosphere";
 import CursorAura from "@/components/scene/CursorAura";
 import SignatureMotif from "@/components/scene/SignatureMotif";
+import backdropLight from "@/assets/scene-engage-light.svg";
 import backdrop from "@/assets/scene-early-workshop.webp";
 import enablerImg from "@/assets/early/enabler.webp";
 import powergenImg from "@/assets/early/powergen.webp";
@@ -757,6 +758,10 @@ function BackdropPanel({ isTouch }: { isTouch: boolean }) {
   const reduced = useReducedMotion();
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 z-0">
+      <div
+        className="plate-cream absolute inset-0 z-[1]"
+        style={{ backgroundImage: `url(${backdropLight})`, backgroundSize: "cover", backgroundPosition: "center" }}
+      />
       <div
         className="absolute inset-0"
         style={{
