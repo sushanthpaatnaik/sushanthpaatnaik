@@ -10,7 +10,7 @@ import { toFilm } from "./filmMap";
  * gets ahead of what has arrived, the last loaded frame holds (no stall, no
  * jump) and the film catches up when the segment lands.
  */
-const BASE = "/film/cut15-seg";
+const BASE = "/film/cut16-seg";
 const B = [0, 0.285, 0.5207, 0.6192, 0.899, 1]; // segment edges as film fractions
 const N = 5;
 const GATE_CAP_MS = 6000;
