@@ -6,6 +6,7 @@ import CinematicPageShell, {
 import FounderPortrait from "@/components/scene/FounderPortrait";
 import { HeroVideo } from "@/components/scene/Product3DView";
 import { StatsStrip } from "@/components/scene/cinematic";
+import backdropLight from "@/assets/scene-engage-light.svg";
 import backdrop from "@/assets/scene-about-graphite.webp";
 import { breadcrumbSchema, ldJsonScript, webPageSchema } from "@/lib/seo";
 
@@ -141,6 +142,7 @@ function AboutPage() {
       title={<>An inventor working on materials<br className="hidden md:inline" /> and industrial systems.</>}
       lead="Born in Cuttack, Odisha. The work began with a vehicle safety retrofit as a teenager, and it has not really paused since."
       backdrop={backdrop}
+      backdropLight={backdropLight}
       overlay={0.35}
     >
       {/* Plain-language definition, the first text on the page: the sentence
