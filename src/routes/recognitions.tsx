@@ -15,6 +15,7 @@ import ArchiveMosaic, {
   PresidentialTriptych,
   type ArchiveItem,
 } from "@/components/scene/ArchiveMosaic";
+import backdropLight from "@/assets/scene-engage-light.svg";
 import backdrop from "@/assets/scene-recognition-archive.webp";
 import closureBackdrop from "@/assets/scene-legacy-closure.webp";
 import futureBackdrop from "@/assets/scene-future-signal.webp";
@@ -877,6 +878,7 @@ function RecognitionsPage() {
       }
       lead="From a school-bench prototype to Rashtrapati Bhavan and Silicon Valley. A photographic record of eighteen years on stage, in the lab and in conversation with institutions."
       backdrop={backdrop}
+      backdropLight={backdropLight}
       overlay={0.35}
       contentPb="pb-0"
     >

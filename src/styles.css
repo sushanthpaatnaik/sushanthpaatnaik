@@ -72,7 +72,7 @@
   --secondary: oklch(0.18 0 0);               /* charcoal */
   --secondary-foreground: oklch(0.967 0 0);
   --muted: oklch(0.16 0 0);
-  --muted-foreground: oklch(0.62 0.005 250);  /* metallic grey */
+  --muted-foreground: oklch(0.72 0.005 250);  /* metallic grey, one step up for legibility in dark */
   /* Copper gold — reserved for awards and key highlights */
   --accent: oklch(0.63 0.1 75);
   --accent-foreground: oklch(0.08 0 0);
@@ -1441,9 +1441,9 @@
 /* Global caption contrast lift — small uppercase micro-typography on dark
    backgrounds gets a subtle bump so the editorial register stays readable
    without breaking the restrained hierarchy. */
-.text-muted-foreground\/45 { color: color-mix(in oklab, var(--muted-foreground) 56%, transparent); }
-.text-muted-foreground\/40 { color: color-mix(in oklab, var(--muted-foreground) 52%, transparent); }
-.text-muted-foreground\/35 { color: color-mix(in oklab, var(--muted-foreground) 48%, transparent); }
+.text-muted-foreground\/45 { color: color-mix(in oklab, var(--muted-foreground) 66%, transparent); }
+.text-muted-foreground\/40 { color: color-mix(in oklab, var(--muted-foreground) 62%, transparent); }
+.text-muted-foreground\/35 { color: color-mix(in oklab, var(--muted-foreground) 58%, transparent); }
 
 /* Mobile cinematic optimization — preserve atmosphere, lighten render load.
    Touch devices get simpler blends and a further caption lift. */

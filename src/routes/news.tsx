@@ -5,6 +5,7 @@ import CinematicPageShell, {
   EditorialSection,
 } from "@/components/scene/CinematicPageShell";
 import { StatsStrip } from "@/components/scene/cinematic";
+import backdropLight from "@/assets/scene-engage-light.svg";
 import backdrop from "@/assets/scene-media-wall.webp";
 
 
@@ -668,6 +669,7 @@ function NewsPage() {
       }
       lead="An editorial archive of coverage across sixteen years and eighteen publications: Indian, international, popular press and scientific institutions. Filed chronologically. Read selectively."
       backdrop={backdrop}
+      backdropLight={backdropLight}
       overlay={0.35}
     >
       {/* Intelligence strip */}

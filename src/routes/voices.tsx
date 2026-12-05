@@ -5,6 +5,7 @@ import CinematicPageShell, {
   EditorialSection,
 } from "@/components/scene/CinematicPageShell";
 import { StatsStrip } from "@/components/scene/cinematic";
+import backdropLight from "@/assets/scene-engage-light.svg";
 import backdrop from "@/assets/scene-media-wall.webp";
 
 import mitTrLogo from "@/assets/outlets/mit-tr-color.webp";
@@ -306,6 +307,7 @@ function VoicesPage() {
       }
       lead="On-record testimonials from innovation foundations, global press, industry leaders, and international stages, spanning eighteen years of invention."
       backdrop={backdrop}
+      backdropLight={backdropLight}
       overlay={0.35}
     >
       <VoicesStrip />
