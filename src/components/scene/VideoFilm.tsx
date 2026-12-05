@@ -8,7 +8,7 @@ import { useSharedScroll } from "@/lib/shared-scroll";
  * decides which chapter is active, so nothing is fetched, decoded or painted
  * per scroll step. The colour treatment is baked into the clips.
  */
-const BASE = "/film/cut13e-clips";
+const BASE = "/film/cut13f-clips";
 // Page chapter (CHAPTER_BANDS index) -> film clip. Two page chapters can share
 // a clip; the clip then keeps playing across the hand-over instead of restarting.
 const CLIP_OF_CHAPTER = [0, 0, 1, 1, 2, 3, 4] as const;

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useSharedScroll } from "@/lib/shared-scroll";
+import { toFilm } from "./filmMap";
 
 /**
  * Touch film, scroll-scrubbed, HD (720p), in 5 segments. Segment 0 is the only
@@ -9,17 +10,10 @@ import { useSharedScroll } from "@/lib/shared-scroll";
  * gets ahead of what has arrived, the last loaded frame holds (no stall, no
  * jump) and the film catches up when the segment lands.
  */
-const BASE = "/film/cut13t-seg";
+const BASE = "/film/cut13u-seg";
 const B = [0, 0.285, 0.5207, 0.6192, 0.899, 1]; // segment edges as film fractions
 const N = 5;
-const P = [0, 0.119, 0.247, 0.425, 0.619, 0.743, 0.84, 1];
-const F = [0, 0.1374, 0.285, 0.3978, 0.521, 0.619, 0.899, 1];
 const GATE_CAP_MS = 6000;
-const toFilm = (s: number) => {
-  const x = Math.max(0, Math.min(1, s));
-  for (let i = 1; i < P.length; i++) if (x <= P[i]) return F[i - 1] + ((x - P[i - 1]) / (P[i] - P[i - 1])) * (F[i] - F[i - 1]);
-  return 1;
-};
 const segOf = (f: number) => { for (let i = 0; i < N; i++) if (f < B[i + 1]) return i; return N - 1; };
 
 interface Props { onReady?: () => void; onProgress?: (pct: number) => void; onFail?: () => void; tag: "p" | "h" }

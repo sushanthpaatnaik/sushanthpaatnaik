@@ -92,7 +92,7 @@ export const CHAPTER_BANDS: ReadonlyArray<readonly [number, number]> = [
  * this length they would drift apart and leave a stretch where one chapter has
  * started fading and the next has not begun — a visible dip to no text.
  */
-export const CONTENT_FADE = 0.060;
+export const CONTENT_FADE = 0.040;
 
 /**
  * Which chapter owns the frame at scroll progress `sp`.

@@ -42,7 +42,7 @@ import { N_CHAPTERS, getChapterFromProgress, gradeOpacityAt } from "./chapterBan
 // order, which put the hall behind the materials copy and the lattice under
 // the closing chapter. A non-uniform map could not have fixed that — it trades
 // a visible stutter for nothing — so the fix went into the frames instead.
-const SEQUENCE_PATH = "inventor-story-cut13e";
+const SEQUENCE_PATH = "inventor-story-cut13f";
 // 481 frames: frames 0-226 of the 1080p 24fps master, with each scene slowed
 // by its own whole number so that it lasts as long as its chapter.
 //
@@ -1163,7 +1163,7 @@ function CanvasFilm({ onReady, onProgress, lenisRef }: CanvasLayerProps) {
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            "linear-gradient(180deg, oklch(0.03 0.006 260 / 0.20) 0%, oklch(0.03 0.006 260 / 0.03) 48%, oklch(0.03 0.006 260 / 0.24) 100%)",
+            "linear-gradient(180deg, oklch(0.03 0.006 260 / 0.20) 0%, oklch(0.03 0.006 260 / 0.10) 48%, oklch(0.03 0.006 260 / 0.24) 100%)",
         }}
       />
 
@@ -1240,7 +1240,7 @@ export default function CanvasLayer(props: CanvasLayerProps) {
     >
       <VideoOrScrub tag={mode} onReady={props.onReady} onProgress={props.onProgress} />
       <div className="absolute inset-0 pointer-events-none"
-        style={{ background: "linear-gradient(180deg, oklch(0.03 0.006 260 / 0.20) 0%, oklch(0.03 0.006 260 / 0.03) 48%, oklch(0.03 0.006 260 / 0.24) 100%)" }} />
+        style={{ background: "linear-gradient(180deg, oklch(0.03 0.006 260 / 0.20) 0%, oklch(0.03 0.006 260 / 0.10) 48%, oklch(0.03 0.006 260 / 0.24) 100%)" }} />
     </div>
   );
 }
