@@ -8,6 +8,7 @@ import type Lenis from "lenis";
 import filmStill from "@/assets/film-still-origin.webp";
 import VideoFilm from "./VideoFilm";
 import ScrubFilm from "./ScrubFilm";
+import FrameFilm from "./FrameFilm";
 import { N_CHAPTERS, getChapterFromProgress, gradeOpacityAt } from "./chapterBands";
 
 // ─── Single continuous sequence ─────────────────────────────────────────────
@@ -1210,10 +1211,16 @@ const isIOS = () =>
   typeof navigator !== "undefined" &&
   (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
 const VideoOrScrub = (p: React.ComponentProps<typeof VideoFilm>) => {
-  const [failed, setFailed] = useState(false);
-  const clips = failed || isIOS() ||
-    (typeof location !== "undefined" && new URLSearchParams(location.search).get("film") === "clips");
-  return clips ? <VideoFilm {...p} /> : <ScrubFilm {...p} onFail={() => setFailed(true)} />;
+  const q = typeof location !== "undefined" ? new URLSearchParams(location.search).get("film") : null;
+  // iOS WebKit gets the canvas frame sequence (the laptop's method); a stalled
+  // frame load or a stalled video seek drops to the autoplay clips as last resort.
+  const [mode, setMode] = useState<"frames" | "scrub" | "clips">(
+    q === "clips" ? "clips" : q === "scrub" ? "scrub" : q === "frames" ? "frames" : isIOS() ? "frames" : "scrub",
+  );
+  const fail = () => setMode("clips");
+  if (mode === "clips") return <VideoFilm {...p} />;
+  if (mode === "frames") return <FrameFilm onReady={p.onReady} onProgress={p.onProgress} onFail={fail} />;
+  return <ScrubFilm {...p} onFail={fail} />;
 };
 
 export default function CanvasLayer(props: CanvasLayerProps) {
