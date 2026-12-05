@@ -7,6 +7,7 @@ import type Lenis from "lenis";
 // same picture.
 import filmStill from "@/assets/film-still-origin.webp";
 import VideoFilm from "./VideoFilm";
+import ScrubFilm from "./ScrubFilm";
 import { N_CHAPTERS, getChapterFromProgress, gradeOpacityAt } from "./chapterBands";
 
 // ─── Single continuous sequence ─────────────────────────────────────────────
@@ -1201,6 +1202,9 @@ function CanvasFilm({ onReady, onProgress, lenisRef }: CanvasLayerProps) {
  * keeps the scroll-scrubbed canvas. Decided after mount so SSR markup matches.
  * ?film=canvas forces the canvas on touch, for comparison.
  */
+const VideoOrScrub = (p: React.ComponentProps<typeof VideoFilm>) =>
+  (typeof location !== "undefined" && new URLSearchParams(location.search).get("film") === "clips") ? <VideoFilm {...p} /> : <ScrubFilm {...p} />;
+
 export default function CanvasLayer(props: CanvasLayerProps) {
   const [mode, setMode] = useState<null | "canvas" | "p" | "h">(null);
   useEffect(() => {
@@ -1216,7 +1220,7 @@ export default function CanvasLayer(props: CanvasLayerProps) {
       className="fixed inset-0 z-[1] overflow-clip pointer-events-none cinematic-stage-overlay"
       style={{ backgroundColor: "oklch(0.03 0.006 260)", contain: "layout paint style", touchAction: "pan-y" }}
     >
-      <VideoFilm tag={mode} onReady={props.onReady} onProgress={props.onProgress} />
+      <VideoOrScrub tag={mode} onReady={props.onReady} onProgress={props.onProgress} />
       <div className="absolute inset-0 pointer-events-none"
         style={{ background: "linear-gradient(180deg, oklch(0.03 0.006 260 / 0.20) 0%, oklch(0.03 0.006 260 / 0.03) 48%, oklch(0.03 0.006 260 / 0.24) 100%)" }} />
     </div>
