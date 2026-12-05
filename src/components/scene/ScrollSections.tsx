@@ -947,7 +947,7 @@ function MaterialContent() {
    ────────────────────────────────────────────────────────────────── */
 // One-line switch: on touch screens the film itself carries the four product
 // panels, so the page list is made invisible there (it keeps its height so the panels land in the gap). Set to "" to show it again.
-const HIDE_LIST_ON_TOUCH = "[@media(pointer:coarse)]:invisible";
+const HIDE_LIST_ON_TOUCH = "invisible";
 const PRODUCTS = [
   { name: "Graphacrete", what: "Concrete admixture" },
   { name: "Graffisol", what: "Solar coating" },

@@ -40,7 +40,7 @@ import { N_CHAPTERS, getChapterFromProgress, gradeOpacityAt } from "./chapterBan
 // order, which put the hall behind the materials copy and the lattice under
 // the closing chapter. A non-uniform map could not have fixed that — it trades
 // a visible stutter for nothing — so the fix went into the frames instead.
-const SEQUENCE_PATH = "inventor-story-cut13c";
+const SEQUENCE_PATH = "inventor-story-cut13e";
 // 481 frames: frames 0-226 of the 1080p 24fps master, with each scene slowed
 // by its own whole number so that it lasts as long as its chapter.
 //
@@ -339,7 +339,7 @@ function CanvasFilm({ onReady, onProgress, lenisRef }: CanvasLayerProps) {
     // Scroll is locked until this many opening frames are decoded and drawn.
     // Kept intentionally small: the first 4 frames (desktop) or 2 (mobile)
     // are enough for smooth initial scroll.
-    const criticalCount = isTouch ? 2 : 4;
+    const criticalCount = isTouch ? 2 : 40;
     let criticalLoaded  = 0;
 
 
@@ -396,7 +396,7 @@ function CanvasFilm({ onReady, onProgress, lenisRef }: CanvasLayerProps) {
     // Hard fallback — dismiss loader if critical frames never arrive.
     // 3s on mobile / 4s on desktop: enough for 3G while still being a
     // reasonable worst-case UX ceiling.
-    const fallbackMs = isTouch ? 3_000 : 4_000;
+    const fallbackMs = isTouch ? 3_000 : 10_000;
     const fallback = window.setTimeout(notifyReady, fallbackMs);
 
     // ── Classic scrollbars ───────────────────────────────────────────────────
