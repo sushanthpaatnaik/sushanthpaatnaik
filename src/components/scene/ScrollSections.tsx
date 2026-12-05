@@ -689,7 +689,7 @@ function PresidentialContent({
           </div>
         </div>
 
-        <div>
+        <div className="md:absolute md:left-0 md:right-0 md:top-[calc(100svh-104px-104px)]">
           {/* What the three are, and where the rest is. Two flex items, so
               the explicit space keeps "…2008–2013" and "View Presidential
               Archive" apart for anything that does not execute CSS. Below
