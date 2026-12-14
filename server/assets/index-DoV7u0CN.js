@@ -257,7 +257,7 @@ function OriginHero() {
         /* @__PURE__ */ jsxRuntimeExports.jsx("br", {}),
         "The beginning of a journey."
       ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "mx-auto mt-6 max-w-md text-[12px] leading-[1.8] text-foreground/60 [text-wrap:balance] [@media(max-height:560px)]:hidden", children: "Inventor and deep-tech founder: graphene, nanomaterials and industrial systems, built in India." })
+      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "mx-auto mt-6 max-w-md text-[12px] leading-[1.8] text-foreground/60 [text-wrap:balance] [@media(max-height:560px)]:hidden", children: "Engineering the future of industry. Graphene, nanomaterials and industrial systems, built in India." })
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs(
       "div",
