@@ -245,11 +245,11 @@ function OriginHero() {
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "h-px w-8 bg-foreground/20" })
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("h1", { className: "font-display text-[clamp(1.85rem,min(6.4vw,11.5vh),4.75rem)] [@media(max-width:340px)]:text-[1.6rem] leading-[1.04] md:leading-[1.0] tracking-[-0.035em] md:tracking-[-0.04em] font-medium", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "block py-1 text-gradient", children: "Every invention" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "block py-1 text-gradient", children: "Engineering" }),
         " ",
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "block py-1 text-gradient", children: "begins with a problem" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "block py-1 text-gradient", children: "what comes" }),
         " ",
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "block py-1 text-foreground/95", children: "worth solving." })
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "block py-1 text-foreground/95", children: "next." })
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "mx-auto mt-10 md:mt-14 [@media(max-height:560px)]:mt-5 max-w-xl font-display text-[14.5px] md:text-[16px] leading-[1.6] tracking-[-0.005em] text-foreground/80 [text-wrap:balance]", children: [
         "A young inventor. A workbench.",
@@ -257,7 +257,7 @@ function OriginHero() {
         /* @__PURE__ */ jsxRuntimeExports.jsx("br", {}),
         "The beginning of a journey."
       ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "mx-auto mt-6 max-w-md text-[12px] leading-[1.8] text-foreground/60 [text-wrap:balance] [@media(max-height:560px)]:hidden", children: "Engineering the future of industry. Graphene, nanomaterials and industrial systems, built in India." })
+      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "mx-auto mt-6 max-w-md text-[12px] leading-[1.8] text-foreground/60 [text-wrap:balance] [@media(max-height:560px)]:hidden", children: "Engineering the future of industry. Graphene, nanomaterials and industrial systems, built in India." }),jsxRuntimeExports.jsx(Link,{to:"/contact",className:"btn-cinematic btn-cinematic-atmospheric",children:"Discuss an industrial challenge"}),jsxRuntimeExports.jsx(Link,{to:"/innovations",className:"btn-cinematic-ghost",children:"Explore the work"})
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs(
       "div",
