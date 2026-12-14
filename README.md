@@ -45,6 +45,10 @@ Proved (2026-12-15):
   beacon. `/__errlog` answers 200 as it does on live.
 - `/sequences/inventor-story-sp15d-h/hd` (481 frames) and the closing city poster are mirrored.
 
+Known and not a regression: the homepage throws React hydration warning #418 on live as well as on
+the rebuild. It is pre-existing (the loader gate's own comment in the bundle says so). Leave it
+alone unless it is being fixed deliberately.
+
 Not proved:
 - Dynamic SSR routes are not exercised by the static set. The entry is now `server/index.js`
   (the one the site actually runs), but no dynamic route has been compared against live.

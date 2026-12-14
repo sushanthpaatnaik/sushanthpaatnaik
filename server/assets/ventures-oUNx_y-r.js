@@ -206,7 +206,7 @@ function VenturesPage() {
     "Six companies,",
     /* @__PURE__ */ jsxRuntimeExports.jsx("br", { className: "hidden md:inline" }),
     " one materials platform."
-  ] }), lead: "Founder, co-founder and chief innovation officer across six companies, and an advisory role at six more across industry, materials and climate.", backdrop, backdropLight, overlay: 0.35, children: [
+  ] }), lead: "Founder, co-founder and chief innovation officer across six companies, and an advisory role at six more across industry, materials and climate. Together they cover one chain rather than six separate bets: the material, the products built on it, the route from laboratory to plant, and the capital that waits out a development cycle.", backdrop, backdropLight, overlay: 0.35, children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx(motion.div, { initial: {
       opacity: 1,
       y: 20
