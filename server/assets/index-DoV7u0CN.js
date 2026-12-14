@@ -877,6 +877,7 @@ function FutureMobile({ lp }) {
                   }
                 ),
                 /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "font-mono text-[10px] uppercase tracking-[0.3em] text-foreground/65", children: "© 2026 Sushanth Paatnaik" }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "font-mono text-[10px] uppercase tracking-[0.3em] text-foreground/65", children: "Intelligent matter. Precision engineering. Industrial scale." }),
                 /* @__PURE__ */ jsxRuntimeExports.jsx(
                   "button",
                   {
