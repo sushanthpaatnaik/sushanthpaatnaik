@@ -35,19 +35,24 @@ version `460ca2b2-5acc-47d6-a181-2aa7f2e77ca0`.
 site as it stood on 2026-12-14 15:54 IST, verified healthy. `npx wrangler deployments list`
 shows later ones.
 
-## Known gaps in the rebuild
+## What is proved, and what is not
 
-1. FIXED 2026-12-15: `/sequences/inventor-story-sp15d-h/hd/frame_0001..0481.webp` (the scroll
-   film's frame fallback, 21MB) was missing; mirrored from live.
-2. OPEN: `/__errlog` returns 200 on live and 404 on the rebuild. It is the site's own error
-   logging endpoint; the rebuilt worker's route table does not include it. Visual fidelity is
-   unaffected because pages are served from the prerendered/static set, but the worker's SSR
-   path is not fully wired in the rebuild and should be before it is trusted for anything
-   server-side.
+Proved (2026-12-15):
+- 321 URLs compared live vs `sushanthpaatnaik-rebuild-preview`: status, content type and body
+  identical, apart from a per-request router timestamp and the hostname. Three files differ now
+  and only because they carry the Part One tagline change.
+- Runtime: one homepage load issues no failed requests except Cloudflare's own `/cdn-cgi/rum`
+  beacon. `/__errlog` answers 200 as it does on live.
+- `/sequences/inventor-story-sp15d-h/hd` (481 frames) and the closing city poster are mirrored.
 
-## Verify a deploy
+Not proved:
+- Dynamic SSR routes are not exercised by the static set. The entry is now `server/index.js`
+  (the one the site actually runs), but no dynamic route has been compared against live.
+- No visual comparison beyond screenshots at 390 and 1440 at chosen scroll positions.
 
-    node scripts/verify.mjs <url> /tmp/cap/name 390 844 0 0.5 1
+## History of gaps found
 
-Screenshots at the given scroll fractions, plus console errors, failed requests and hydration
-warnings. Needs `npm i puppeteer-core` and /usr/bin/google-chrome.
+1. `/sequences/*` frame fallback missing (about 1,200 failed requests on the preview). Fixed.
+2. `/film/city-night-*.webp` closing poster missing. Fixed.
+3. `/__errlog` 404 because the rebuild deployed `server/orig.js` as its entry instead of
+   `server/index.js`, the wrapper the site actually runs. Fixed; the route now answers 200.
