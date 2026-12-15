@@ -60,3 +60,16 @@ Not proved:
 2. `/film/city-night-*.webp` closing poster missing. Fixed.
 3. `/__errlog` 404 because the rebuild deployed `server/orig.js` as its entry instead of
    `server/index.js`, the wrapper the site actually runs. Fixed; the route now answers 200.
+
+## Deploy rule (added 2026-12-15 after an incident)
+
+Never deploy live from a snapshot. On 2026-12-15 between 04:06 and 09:43 IST live was served from a
+tree mirrored at 03:19, which predated the tablet-chrome fix and carried no `site/_headers`, so the
+chapter credit line sat under the fixed bottom bar again and every film frame and bundle revalidated
+on load. The self-audit agent restored live to 99dd7137 at 09:43.
+
+Before any live deploy:
+1. Take the live asset manifest and the current live page first, and diff the deploy tree against it.
+   Anything present on live and absent from the tree would be deleted by the deploy.
+2. The tree must contain `site/_headers` (immutable caching for assets and frames).
+3. Only deploy a change that has been approved, and report the version and the rollback point.
